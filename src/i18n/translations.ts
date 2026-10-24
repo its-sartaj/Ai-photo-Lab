@@ -1,8 +1,8 @@
 export const translations = {
   en: {
     siteName: 'AI Photo Lab',
-    tagline: 'Free, Fast & 100% Private Online Photo Tools',
-    subtagline: 'Process photos locally in your browser. No files are uploaded to any server. Complete bilingual guides and instant downloads.',
+    tagline: 'Your Everyday Photo Utility Toolkit',
+    subtagline: 'Lightweight client-side tools for instant cropping, resizing, and conversion.',
     nav: {
       home: 'Home',
       tools: 'Tools',
@@ -157,8 +157,8 @@ export const translations = {
   },
   hi: {
     siteName: 'AI Photo Lab (एआई फोटो लैब)',
-    tagline: 'मुफ्त, तेज और 100% सुरक्षित ऑनलाइन फोटो टूल्स',
-    subtagline: 'सभी फोटो आपके ब्राउज़र में ही प्रोसेस होती हैं। कोई भी फाइल किसी सर्वर पर अपलोड नहीं होती। संपूर्ण हिंदी-अंग्रेजी गाइड और त्वरित डाउनलोड।',
+    tagline: 'आपका दैनिक फोटो यूटिलिटी टूलकिट',
+    subtagline: 'क्रॉपिंग, रीसाइज़िंग और फॉर्मेट कन्वर्जन के लिए हल्के और सुरक्षित क्लाइंट-साइड टूल्स।',
     nav: {
       home: 'होम',
       tools: 'सभी टूल्स',

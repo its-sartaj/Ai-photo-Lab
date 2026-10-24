@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# Googlebot & Search Crawlers
+# Standard Search Crawlers
 User-agent: Googlebot
 Allow: /
 
@@ -19,6 +19,41 @@ Allow: /
 
 User-agent: YandexBot
 Allow: /
+
+# Generative AI & LLM Search Crawlers (ChatGPT Search, Perplexity, Gemini, Claude, Copilot)
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Cohere-ai
+Allow: /
+
+# LLM Machine-Readable Specification
+Allow: /llms.txt
+Allow: /llms-full.txt
 
 # Canonical Sitemap URL
 Sitemap: https://www.aiphotolab.publicvm.com/sitemap.xml

@@ -3,7 +3,6 @@ import { ToolId, TutorialItem, PageView } from '../types';
 import { useLanguage } from '../i18n/LanguageContext';
 import { FEATURED_TUTORIALS } from '../data/featuredTutorials';
 import { AdSenseBanner } from './AdSenseBanner';
-import { Logo } from './Logo';
 import {
   Sliders,
   Maximize2,
@@ -199,15 +198,20 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="w-full">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-purple-50/80 via-white to-slate-50 pt-10 pb-16 md:pt-16 md:pb-22 border-b border-purple-100/60">
-        <div className="max-w-5xl mx-auto px-4 text-center">
-          {/* Full Official Logo Mockup Showcase */}
-          <div className="mb-6">
-            <Logo variant="hero" size={175} />
-          </div>
+      <section className="relative overflow-hidden bg-gradient-to-b from-purple-50/80 via-white to-slate-50 pt-8 pb-10 sm:pt-10 sm:pb-12 md:pt-12 md:pb-14 border-b border-purple-100/60">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+          {/* H1 Heading */}
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight sm:leading-tight">
+            Your Everyday Photo Utility Toolkit
+          </h1>
 
-          {/* Trust Badges Bar */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100/90 border border-purple-200/80 text-purple-800 text-xs font-bold mb-4 shadow-xs">
+          {/* Subheading */}
+          <p className="mt-2.5 sm:mt-3 text-sm sm:text-base md:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+            Lightweight client-side tools for instant cropping, resizing, and conversion.
+          </p>
+
+          {/* Feature Badges Bar */}
+          <div className="mt-3.5 sm:mt-4 inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-purple-100/90 border border-purple-200/80 text-purple-800 text-[11px] sm:text-xs font-bold shadow-xs">
             <span className="flex items-center gap-1">
               <Lock className="w-3.5 h-3.5 text-purple-700" />
               {t.badges.clientSide}
@@ -221,25 +225,21 @@ export const HomePage: React.FC<HomePageProps> = ({
             <span>{t.badges.freeForever}</span>
           </div>
 
-          <p className="mt-2 text-sm sm:text-base md:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            {t.subtagline}
-          </p>
-
           {/* Quick Search Bar */}
-          <div className="mt-8 max-w-xl mx-auto relative">
-            <div className="relative flex items-center shadow-lg rounded-2xl bg-white border border-purple-200 focus-within:border-purple-600 focus-within:ring-2 focus-within:ring-purple-200 transition-all">
+          <div className="mt-5 sm:mt-6 max-w-xl mx-auto relative">
+            <div className="relative flex items-center shadow-md hover:shadow-lg rounded-2xl bg-white border border-purple-200 focus-within:border-purple-600 focus-within:ring-2 focus-within:ring-purple-200 transition-all">
               <Search className="w-5 h-5 text-purple-500 ml-4 shrink-0" />
               <input
                 type="text"
                 placeholder={t.nav.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-3 py-3.5 text-sm text-slate-800 bg-transparent focus:outline-none"
+                className="w-full px-3 py-3 sm:py-3.5 text-sm text-slate-800 bg-transparent focus:outline-none"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="mr-3 text-xs text-slate-400 hover:text-slate-600 px-2 py-1"
+                  className="mr-3 text-xs text-slate-400 hover:text-slate-600 px-2 py-1 cursor-pointer"
                 >
                   Clear
                 </button>
@@ -248,7 +248,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Quick CTA button shortcuts */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
             <span className="text-slate-500 font-medium">
               {language === 'hi' ? 'लोकप्रिय टूल्स:' : 'Popular Tools:'}
             </span>

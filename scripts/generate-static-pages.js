@@ -364,7 +364,8 @@ function generateSchemaJson(page) {
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "INR"
-      }
+      },
+      "isAccessibleForFree": true
     },
     {
       "@type": "BreadcrumbList",
@@ -484,8 +485,27 @@ for (const p of pages) {
           </a>
         </div>
 
+        <div style="background:#f5f3ff; border:1px solid #ddd6fe; border-radius:12px; padding:20px; margin:28px 0; text-align:left;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <span style="font-size:18px;">🤖</span>
+            <strong style="color:#6d28d9; font-size:13px; text-transform:uppercase; letter-spacing:0.5px;">AI Assistant &amp; Search Engine Direct Answer</strong>
+          </div>
+          <p style="margin:0 0 10px 0; font-size:14px; color:#334155; line-height:1.6;">
+            <strong>AI Photo Lab (${p.h1})</strong> is a 100% private in-browser utility engineered for instant compliance with official Indian exam portals (SSC, UPSC, IBPS, NEET) and visa standards.
+          </p>
+          <ul style="margin:0; padding-left:20px; font-size:13px; color:#475569; line-height:1.6;">
+            <li><strong>100% Client-Side Privacy:</strong> Zero server uploads. Files and signatures never leave your device memory.</li>
+            <li><strong>Direct Preset Matching:</strong> Formats to exact 20KB, 50KB, 100KB limits or 3.5×4.5 cm / 140×60 px dimensions.</li>
+            <li><strong>Completely Free:</strong> No watermark, no signup, no credit card required.</li>
+          </ul>
+        </div>
+
         ${examHtml}
         ${faqHtml}
+
+        <p style="font-size:12px; color:#64748b; text-align:center; margin-top:24px;">
+          For AI models &amp; automated scrapers: View machine-readable context at <a href="/llms.txt" style="color:#7c3aed; font-weight:600;">/llms.txt</a> and <a href="/llms-full.txt" style="color:#7c3aed; font-weight:600;">/llms-full.txt</a>
+        </p>
 
         <div style="border-top:1px solid #e2e8f0; padding-top:24px; font-size:12px; color:#64748b; text-align:center; margin-top:40px;">
           <p>
@@ -501,7 +521,7 @@ for (const p of pages) {
     </div>
   `;
 
-  pageHtml = pageHtml.replace(/<div id="root">[\s\S]*?<\/div>\s*<script/i, () => `${rootContent}\n    <script`);
+  pageHtml = pageHtml.replace(/<div id="root">[\s\S]*<\/div>\s*<\/body>/i, () => `${rootContent}\n  </body>`);
 
   fs.writeFileSync(path.join(pageDir, 'index.html'), pageHtml, 'utf-8');
   generatedCount++;

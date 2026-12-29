@@ -4,8 +4,8 @@
   <!-- Homepage -->
   <url>
     <loc>https://www.aiphotolab.publicvm.com/</loc>
-    <lastmod>2026-10-21</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/?lang=hi" />
@@ -15,162 +15,108 @@
   <!-- Clean Static Core Tool Pages -->
   <url>
     <loc>https://www.aiphotolab.publicvm.com/compress/</loc>
-    <lastmod>2026-10-21</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/compress/" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/compress/?lang=hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aiphotolab.publicvm.com/compress/" />
   </url>
   <url>
     <loc>https://www.aiphotolab.publicvm.com/passport-photo/</loc>
-    <lastmod>2026-10-21</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/passport-photo/" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/passport-photo/?lang=hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aiphotolab.publicvm.com/passport-photo/" />
   </url>
   <url>
     <loc>https://www.aiphotolab.publicvm.com/resize/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/resize/" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/resize/?lang=hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aiphotolab.publicvm.com/resize/" />
   </url>
   <url>
     <loc>https://www.aiphotolab.publicvm.com/cutout/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/cutout/" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/cutout/?lang=hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aiphotolab.publicvm.com/cutout/" />
   </url>
   <url>
     <loc>https://www.aiphotolab.publicvm.com/convert/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/convert/" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/convert/?lang=hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aiphotolab.publicvm.com/convert/" />
   </url>
   <url>
     <loc>https://www.aiphotolab.publicvm.com/crop/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/crop/" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/crop/?lang=hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aiphotolab.publicvm.com/crop/" />
   </url>
   <url>
     <loc>https://www.aiphotolab.publicvm.com/video-compress/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/video-compress/" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/video-compress/?lang=hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aiphotolab.publicvm.com/video-compress/" />
   </url>
 
-  <!-- Tutorials & Guides -->
+  <!-- Tutorials Index -->
   <url>
     <loc>https://www.aiphotolab.publicvm.com/tutorials/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/tutorials/" />
     <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/tutorials/?lang=hi" />
-  </url>
-  <url>
-    <loc>https://www.aiphotolab.publicvm.com/?tut=compress-without-losing-quality</loc>
-    <lastmod>2026-10-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/?tut=compress-without-losing-quality" />
-    <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/?tut=compress-without-losing-quality&amp;lang=hi" />
-  </url>
-  <url>
-    <loc>https://www.aiphotolab.publicvm.com/?tut=government-exam-passport-photo-guide</loc>
-    <lastmod>2026-10-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/?tut=government-exam-passport-photo-guide" />
-    <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/?tut=government-exam-passport-photo-guide&amp;lang=hi" />
-  </url>
-  <url>
-    <loc>https://www.aiphotolab.publicvm.com/?tut=webp-vs-jpg-vs-png-guide</loc>
-    <lastmod>2026-10-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/?tut=webp-vs-jpg-vs-png-guide" />
-    <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/?tut=webp-vs-jpg-vs-png-guide&amp;lang=hi" />
-  </url>
-  <url>
-    <loc>https://www.aiphotolab.publicvm.com/?tut=resizing-aspect-ratio-and-dpi-guide</loc>
-    <lastmod>2026-10-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/?tut=resizing-aspect-ratio-and-dpi-guide" />
-    <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/?tut=resizing-aspect-ratio-and-dpi-guide&amp;lang=hi" />
-  </url>
-  <url>
-    <loc>https://www.aiphotolab.publicvm.com/?tut=client-side-privacy-architecture-guide</loc>
-    <lastmod>2026-10-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/?tut=client-side-privacy-architecture-guide" />
-    <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/?tut=client-side-privacy-architecture-guide&amp;lang=hi" />
-  </url>
-  <url>
-    <loc>https://www.aiphotolab.publicvm.com/?tut=how-video-compression-works-guide</loc>
-    <lastmod>2026-10-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.aiphotolab.publicvm.com/?tut=how-video-compression-works-guide" />
-    <xhtml:link rel="alternate" hreflang="hi" href="https://www.aiphotolab.publicvm.com/?tut=how-video-compression-works-guide&amp;lang=hi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.aiphotolab.publicvm.com/tutorials/" />
   </url>
 
   <!-- Legal & Trust Static Pages -->
   <url>
     <loc>https://www.aiphotolab.publicvm.com/about/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.60</priority>
   </url>
   <url>
     <loc>https://www.aiphotolab.publicvm.com/contact/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.60</priority>
   </url>
   <url>
     <loc>https://www.aiphotolab.publicvm.com/privacy/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.50</priority>
   </url>
   <url>
     <loc>https://www.aiphotolab.publicvm.com/terms/</loc>
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
+    <priority>0.50</priority>
   </url>
   <url>
     <loc>https://www.aiphotolab.publicvm.com/disclaimer/</loc>
-    <lastmod>2026-10-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.70</priority>
-  </url>
-
-  <!-- LLM & AI Knowledge Protocol Files -->
-  <url>
-    <loc>https://www.aiphotolab.publicvm.com/llms.txt</loc>
-    <lastmod>2026-10-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-  <url>
-    <loc>https://www.aiphotolab.publicvm.com/llms-full.txt</loc>
-    <lastmod>2026-10-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.50</priority>
   </url>
 </urlset>

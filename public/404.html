@@ -21,7 +21,7 @@
           window.location.replace('/' + cleanPath + '/' + (search || '') + (hash || ''));
         } else if (cleanPath.startsWith('tutorials/') || cleanPath.startsWith('tut/')) {
           var tutSlug = cleanPath.split('/')[1];
-          window.location.replace('/?tut=' + tutSlug + (search ? '&' + search.slice(1) : '') + hash);
+          window.location.replace('/tutorials/?tut=' + encodeURIComponent(tutSlug) + (search ? '&' + search.slice(1) : '') + hash);
         } else {
           window.location.replace('/' + (search || '') + (hash || ''));
         }

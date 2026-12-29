@@ -47,8 +47,8 @@ if (fs.existsSync(assetsDir)) {
 const pages = [
   {
     slug: 'compress',
-    title: 'Photo Compressor 20KB 50KB Online - Free Image Size Reducer | AI Photo Lab',
-    description: 'Compress JPG, PNG & WebP images to exact 20KB, 50KB or 100KB for SSC, UPSC, IBPS & Govt exam online forms. 100% private in-browser compression with zero server upload.',
+    title: 'Photo Compressor 20KB 50KB Online Free | AI Photo Lab',
+    description: 'Compress JPG, PNG & WebP images to exact 20KB, 50KB or 100KB for SSC, UPSC & Govt forms. 100% private in-browser compression.',
     keywords: 'photo compressor 20kb, image compressor 50kb, photo compress in kb, ssc photo resize, photo ka size 50kb kaise kare, reduce image size in kb, upsc photo compress, 20kb photo converter, ssc cgl photo compressor, ibps photo resize',
     h1: 'Online Photo Compressor to 20KB, 50KB & 100KB',
     h2: 'Compress Images for Government Exam Forms (SSC, UPSC, IBPS, Railways)',
@@ -75,8 +75,8 @@ const pages = [
   },
   {
     slug: 'passport-photo',
-    title: 'Passport Size Photo Maker Online (3.5 x 4.5 cm) - Free 35x45mm Photo Tool | AI Photo Lab',
-    description: 'Create official 3.5 x 4.5 cm (35x45 mm) Indian passport size photos & 2x2 inch visa photos for free. Add white or blue studio background and download 4x6 printable grid sheets.',
+    title: 'Passport Size Photo Maker Online (3.5x4.5 cm) | AI Photo Lab',
+    description: 'Make 3.5x4.5 cm Indian passport photos & 2x2 inch visa photos free. Add white/blue background and download 4x6 printable sheets.',
     keywords: 'passport size photo maker, 3.5 x 4.5 cm photo maker, 35x45 mm photo online, passport photo maker free, ssc passport photo, online passport size photo maker with white background, create passport size photo online free, 2x2 inch photo online, passport photo 4x6 sheet',
     h1: 'Free Online Passport Size Photo Maker (3.5 × 4.5 cm)',
     h2: 'Create Indian Passport, Visa & Govt Exam Photos with Studio Backgrounds',
@@ -103,7 +103,7 @@ const pages = [
   },
   {
     slug: 'resize',
-    title: 'Photo & Signature Resizer Online in CM, MM & Pixels | AI Photo Lab',
+    title: 'Photo & Signature Resizer (CM, MM, Pixels) | AI Photo Lab',
     description: 'Resize photo and signature dimensions in cm, mm, inches, and px with aspect ratio lock. Perfect for SSC, UPSC, NEET, and bank exam uploads.',
     keywords: 'photo resizer in cm, signature resizer 10 to 20 kb, image resizer online, resize photo to 3.5 x 4.5 cm, ssc signature resize, upsc signature resizer, crop signature 140x60, photo dimension changer',
     h1: 'Online Photo & Signature Resizer (CM, MM, Pixels, Inches)',
@@ -127,7 +127,7 @@ const pages = [
   },
   {
     slug: 'cutout',
-    title: 'AI Background Remover Online Free - 100% Private HD Cutout | AI Photo Lab',
+    title: 'AI Background Remover Online Free Private | AI Photo Lab',
     description: 'Remove background from photos automatically in 1 click using on-device AI. 100% private, zero server uploads, high resolution PNG download.',
     keywords: 'remove bg online free, background remover free hd, ai background remover, remove background from photo, transparent background maker, cutout photo online, background eraser online',
     h1: 'Free AI Background Remover (100% On-Device & Private)',
@@ -147,7 +147,7 @@ const pages = [
   },
   {
     slug: 'convert',
-    title: 'Free Image Converter - WebP to JPG, PNG to JPG, SVG Converter | AI Photo Lab',
+    title: 'WebP to JPG & PNG Converter Online Free | AI Photo Lab',
     description: 'Convert WebP, PNG, JPG, SVG, BMP, and ICO images online in seconds. 100% free and client-side private conversion.',
     keywords: 'webp to jpg converter, convert webp to png, image converter online free, png to jpg converter, svg to png converter, batch image converter',
     h1: 'Free Online Image Format Converter (WebP, JPG, PNG, SVG)',
@@ -167,7 +167,7 @@ const pages = [
   },
   {
     slug: 'crop',
-    title: 'Online Photo Cropper - Free Image Crop Tool (1:1, 4:5, 16:9) | AI Photo Lab',
+    title: 'Image Cropper Online Free (1:1, 4:5, 16:9) | AI Photo Lab',
     description: 'Crop images to square (1:1), portrait (4:5), landscape (16:9), or custom dimensions online for free. High precision crop with instant preview.',
     keywords: 'crop photo online, image cropper free, photo crop tool, crop image to 1:1, crop photo for instagram, crop signature online',
     h1: 'Free Online Photo & Signature Cropper',
@@ -183,7 +183,7 @@ const pages = [
   },
   {
     slug: 'video-compress',
-    title: 'Free Online Video Compressor for WhatsApp (Under 16MB) & Email | AI Photo Lab',
+    title: 'Video Compressor Online (Under 16MB/25MB) | AI Photo Lab',
     description: 'Compress MP4 & WebM videos directly in your browser without quality loss. Reduce video size under 16MB for WhatsApp and 25MB for Gmail.',
     keywords: 'video compressor online, compress video for whatsapp, reduce video size under 16mb, video compressor under 25mb, compress mp4 video free, video mb reducer',
     h1: 'Online Video Compressor for WhatsApp (Under 16MB) & Email',
@@ -203,7 +203,7 @@ const pages = [
   },
   {
     slug: 'about',
-    title: 'About Us - AI Photo Lab | Fast, Private & 100% In-Browser Photo Tools',
+    title: 'About AI Photo Lab - Free Private Photo Tools',
     description: 'Learn about AI Photo Lab mission: empowering millions of Indian students, job aspirants and professionals with 100% free, private, client-side photo utilities.',
     keywords: 'about ai photo lab, free photo tools mission, client side photo editor, sarkari exam photo tools',
     h1: 'About AI Photo Lab',
@@ -225,7 +225,7 @@ const pages = [
   },
   {
     slug: 'privacy',
-    title: 'Privacy Policy - 100% Client-Side Processing Guarantee | AI Photo Lab',
+    title: 'Privacy Policy - 100% Private | AI Photo Lab',
     description: 'Our strict privacy guarantee: Your photos and videos are never uploaded, stored, or viewed by our servers. 100% browser-based processing.',
     keywords: 'privacy policy, client side privacy, gdpr compliant photo tools, secure photo compressor',
     h1: 'Privacy Policy',
@@ -258,7 +258,7 @@ const pages = [
   },
   {
     slug: 'tutorials',
-    title: 'Photo & Document Guides for Govt Exams (SSC, UPSC, IBPS) | AI Photo Lab',
+    title: 'Govt Exam Photo & Signature Guides | AI Photo Lab',
     description: 'Complete step-by-step guides on how to resize, compress, and format photos and signatures for SSC CGL, UPSC, NEET, JEE, and bank exams.',
     keywords: 'photo guides, ssc photo resize tutorial, upsc photo size guide, signature resize guide in hindi',
     h1: 'Photo & Document Preparation Guides',
@@ -429,8 +429,11 @@ for (const p of pages) {
   // Replace Keywords
   pageHtml = pageHtml.replace(/<meta name="keywords" content=".*?" \/>/i, () => `<meta name="keywords" content="${p.keywords}" />`);
 
-  // Replace Canonical
+  // Replace Canonical & Hreflang (MUST point to this page's own URL, never homepage!)
   pageHtml = pageHtml.replace(/<link rel="canonical" href=".*?" \/>/i, () => `<link rel="canonical" href="${pageCanonical}" />`);
+  pageHtml = pageHtml.replace(/<link rel="alternate" hreflang="en" href=".*?" \/>/i, () => `<link rel="alternate" hreflang="en" href="${pageCanonical}" />`);
+  pageHtml = pageHtml.replace(/<link rel="alternate" hreflang="hi" href=".*?" \/>/i, () => `<link rel="alternate" hreflang="hi" href="${pageCanonical}?lang=hi" />`);
+  pageHtml = pageHtml.replace(/<link rel="alternate" hreflang="x-default" href=".*?" \/>/i, () => `<link rel="alternate" hreflang="x-default" href="${pageCanonical}" />`);
 
   // Replace OpenGraph & Twitter
   pageHtml = pageHtml.replace(/<meta property="og:title" content=".*?" \/>/i, () => `<meta property="og:title" content="${p.title}" />`);
@@ -457,11 +460,14 @@ for (const p of pages) {
             <span style="font-size:20px; font-weight:800; color:#6d28d9; letter-spacing:-0.5px;">AI Photo Lab</span>
           </a>
         </div>
-        <nav style="display:flex; gap:16px; font-size:13px; font-weight:600;">
-          <a href="/compress/" style="color:#4b5563; text-decoration:none;">Compressor (20KB/50KB)</a>
-          <a href="/passport-photo/" style="color:#4b5563; text-decoration:none;">Passport Photo (3.5x4.5cm)</a>
+        <nav style="display:flex; flex-wrap:wrap; gap:14px; font-size:13px; font-weight:600;">
+          <a href="/compress/" style="color:#4b5563; text-decoration:none;">Compressor</a>
+          <a href="/passport-photo/" style="color:#4b5563; text-decoration:none;">Passport Photo</a>
           <a href="/resize/" style="color:#4b5563; text-decoration:none;">Resizer</a>
           <a href="/cutout/" style="color:#4b5563; text-decoration:none;">BG Remover</a>
+          <a href="/convert/" style="color:#4b5563; text-decoration:none;">Converter</a>
+          <a href="/crop/" style="color:#4b5563; text-decoration:none;">Cropper</a>
+          <a href="/video-compress/" style="color:#4b5563; text-decoration:none;">Video Compressor</a>
           <a href="/tutorials/" style="color:#4b5563; text-decoration:none;">Guides</a>
         </nav>
       </header>
@@ -480,7 +486,7 @@ for (const p of pages) {
           <p style="font-size:16px; font-weight:600; color:#334155; margin-bottom:16px;">
             ⚡ Loading interactive tool directly in your browser...
           </p>
-          <a href="/?tool=${p.slug}" style="display:inline-block; background:#7c3aed; color:#ffffff; font-weight:700; padding:12px 28px; border-radius:8px; text-decoration:none; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);">
+          <a href="/${p.slug}/" style="display:inline-block; background:#7c3aed; color:#ffffff; font-weight:700; padding:12px 28px; border-radius:8px; text-decoration:none; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);">
             Launch ${p.h1} →
           </a>
         </div>

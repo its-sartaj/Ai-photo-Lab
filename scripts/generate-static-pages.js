@@ -49,7 +49,7 @@ const pages = [
     slug: 'compress',
     title: 'Photo Compressor 20KB 50KB Online Free | AI Photo Lab',
     description: 'Compress JPG, PNG & WebP images to exact 20KB, 50KB or 100KB for SSC, UPSC & Govt forms. 100% private in-browser compression.',
-    keywords: 'photo compressor 20kb, image compressor 50kb, photo compress in kb, ssc photo resize, photo ka size 50kb kaise kare, reduce image size in kb, upsc photo compress, 20kb photo converter, ssc cgl photo compressor, ibps photo resize',
+    keywords: 'ai photo lab, photo compressor 20kb, image compressor 50kb, photo compressor 100kb, reduce image size in kb, photo ka size kaise kam kare, photo ka size 50kb kaise kare, photo compress kaise kare, ssc photo resize, upsc photo resize, railway rrb photo resize, ibps photo resize, neet postcard photo size, jpg reducer online',
     h1: 'Online Photo Compressor to 20KB, 50KB & 100KB',
     h2: 'Compress Images for Government Exam Forms (SSC, UPSC, IBPS, Railways)',
     intro: 'Free client-side photo compressor that reduces JPG, PNG, and WebP image sizes to exact targets like 20 KB, 50 KB, or 100 KB. All processing happens 100% in your browser for absolute data privacy and instant download speeds.',
@@ -77,7 +77,7 @@ const pages = [
     slug: 'passport-photo',
     title: 'Passport Size Photo Maker Online (3.5x4.5 cm) | AI Photo Lab',
     description: 'Make 3.5x4.5 cm Indian passport photos & 2x2 inch visa photos free. Add white/blue background and download 4x6 printable sheets.',
-    keywords: 'passport size photo maker, 3.5 x 4.5 cm photo maker, 35x45 mm photo online, passport photo maker free, ssc passport photo, online passport size photo maker with white background, create passport size photo online free, 2x2 inch photo online, passport photo 4x6 sheet',
+    keywords: 'ai photo lab, passport size photo maker, 3.5 x 4.5 cm photo maker, 35x45 mm photo online, free passport photo 4x6, passport photo with white background, ssc passport photo, upsc passport photo, railway rrb passport photo, 2x2 inch visa photo, passport photo online free',
     h1: 'Free Online Passport Size Photo Maker (3.5 × 4.5 cm)',
     h2: 'Create Indian Passport, Visa & Govt Exam Photos with Studio Backgrounds',
     intro: 'Make standard 3.5 x 4.5 cm Indian passport size photos, 2x2 inch US visa photos, and 35x45 mm Schengen photos online in seconds. Replace backgrounds with studio white, blue, or grey, and generate full 4x6 inch printable grid sheets for home printing.',
@@ -105,7 +105,7 @@ const pages = [
     slug: 'resize',
     title: 'Photo & Signature Resizer (CM, MM, Pixels) | AI Photo Lab',
     description: 'Resize photo and signature dimensions in cm, mm, inches, and px with aspect ratio lock. Perfect for SSC, UPSC, NEET, and bank exam uploads.',
-    keywords: 'photo resizer in cm, signature resizer 10 to 20 kb, image resizer online, resize photo to 3.5 x 4.5 cm, ssc signature resize, upsc signature resizer, crop signature 140x60, photo dimension changer',
+    keywords: 'ai photo lab, pan card photo resize 2.5 x 3.5 cm, pan card photo resizer, photo resizer in cm, signature resize 10kb to 20kb, signature 140x60 px, image resizer online, resize photo 3.5 x 4.5 cm, ssc photo resize, upsc signature resizer, railway rrb photo resize, photo size changer',
     h1: 'Online Photo & Signature Resizer (CM, MM, Pixels, Inches)',
     h2: 'Resize Dimensions for SSC, UPSC, IBPS & Job Application Portals',
     intro: 'Easily adjust the physical dimensions and pixel dimensions of photographs and signatures. Support for aspect ratio locking, centimeter/millimeter conversion at 200/300 DPI, and precise KB size compression in one smooth step.',
@@ -119,6 +119,10 @@ const pages = [
         a: 'At 300 DPI (standard print resolution), 3.5 cm = 413 pixels and 4.5 cm = 531 pixels. Our tool automatically calculates exact pixel dimensions when you enter cm or mm.'
       },
       {
+        q: 'How do I resize a PAN Card photo to 2.5 x 3.5 cm under 50KB?',
+        a: 'Open AI Photo Lab Resizer, click the PAN preset (or enter Width: 197 px, Height: 276 px at 200 DPI), set Max KB to 45 KB, and download a portal-ready JPG for NSDL or UTIITSL.'
+      },
+      {
         q: 'Can I lock the aspect ratio to prevent photo distortion?',
         a: 'Yes. The aspect ratio lock toggle is enabled by default to prevent images from stretching or flattening.'
       }
@@ -129,7 +133,7 @@ const pages = [
     slug: 'cutout',
     title: 'AI Background Remover Online Free Private | AI Photo Lab',
     description: 'Remove background from photos automatically in 1 click using on-device AI. 100% private, zero server uploads, high resolution PNG download.',
-    keywords: 'remove bg online free, background remover free hd, ai background remover, remove background from photo, transparent background maker, cutout photo online, background eraser online',
+    keywords: 'ai photo lab, remove bg free, photo ka background kaise hataye, background remover online free, ai background remover, remove background from photo, transparent png maker, white background photo maker, cutout photo online, background eraser free',
     h1: 'Free AI Background Remover (100% On-Device & Private)',
     h2: 'Instant Transparent Cutouts for Portraits, Signatures & Products',
     intro: 'Remove photo backgrounds automatically in 1 click using client-side machine learning. No image is ever uploaded to a server, keeping your personal portraits and documents completely confidential.',
@@ -137,6 +141,10 @@ const pages = [
       {
         q: 'How does AI Photo Lab remove backgrounds without server uploads?',
         a: 'We run lightweight neural network models directly inside your web browser via WebAssembly, performing edge detection and hair segmentation entirely on your device.'
+      },
+      {
+        q: 'Photo ka background kaise hataye online free mein?',
+        a: 'Open AI Photo Lab Background Remover, upload your photo, and click once to get a clean transparent PNG or white/blue background. Everything stays 100% private in your browser.'
       },
       {
         q: 'Can I replace the background with a solid color?',
@@ -149,7 +157,7 @@ const pages = [
     slug: 'convert',
     title: 'WebP to JPG & PNG Converter Online Free | AI Photo Lab',
     description: 'Convert WebP, PNG, JPG, SVG, BMP, and ICO images online in seconds. 100% free and client-side private conversion.',
-    keywords: 'webp to jpg converter, convert webp to png, image converter online free, png to jpg converter, svg to png converter, batch image converter',
+    keywords: 'ai photo lab, webp to jpg, jpg to png, png to jpg, convert webp to png, webp converter free, image converter online free, svg to png converter, photo format converter',
     h1: 'Free Online Image Format Converter (WebP, JPG, PNG, SVG)',
     h2: 'Convert Modern WebP Images to Standard JPG or PNG Instantly',
     intro: 'Government exam portals and legacy portals often reject modern WebP images. Use our converter to turn any WebP or PNG into standard high-compatibility JPG in less than a second.',
@@ -169,7 +177,7 @@ const pages = [
     slug: 'crop',
     title: 'Image Cropper Online Free (1:1, 4:5, 16:9) | AI Photo Lab',
     description: 'Crop images to square (1:1), portrait (4:5), landscape (16:9), or custom dimensions online for free. High precision crop with instant preview.',
-    keywords: 'crop photo online, image cropper free, photo crop tool, crop image to 1:1, crop photo for instagram, crop signature online',
+    keywords: 'ai photo lab, crop photo online, image cropper free, photo crop tool, crop signature online, crop photo 1:1, crop photo for instagram, crop photo 4:5',
     h1: 'Free Online Photo & Signature Cropper',
     h2: 'Precision Cropping with Preset Ratios (1:1, 4:5, 16:9, Custom)',
     intro: 'Crop unwanted margins from photographed documents, signatures, and portraits. Intuitive drag-and-drop bounding box with zoom and pan controls.',
@@ -185,7 +193,7 @@ const pages = [
     slug: 'video-compress',
     title: 'Video Compressor Online (Under 16MB/25MB) | AI Photo Lab',
     description: 'Compress MP4 & WebM videos directly in your browser without quality loss. Reduce video size under 16MB for WhatsApp and 25MB for Gmail.',
-    keywords: 'video compressor online, compress video for whatsapp, reduce video size under 16mb, video compressor under 25mb, compress mp4 video free, video mb reducer',
+    keywords: 'ai photo lab, video compressor online, compress video for whatsapp, video size kam kare, reduce video size under 16mb, video compressor under 25mb, compress mp4 video free, email video compressor',
     h1: 'Online Video Compressor for WhatsApp (Under 16MB) & Email',
     h2: 'Reduce MP4 Video Size In-Browser Without Server Uploads',
     intro: 'Compress heavy smartphone videos to under 16 MB for WhatsApp sharing and under 25 MB for Gmail attachments. Fast, secure, and runs directly inside your web browser.',
@@ -350,6 +358,7 @@ function generateSchemaJson(page) {
       "@id": "https://www.aiphotolab.publicvm.com/#website",
       "url": "https://www.aiphotolab.publicvm.com/",
       "name": "AI Photo Lab",
+      "alternateName": ["Ai Photo Lab", "AiPhotoLab", "AI Photo Lab Free"],
       "description": "Free online photo tools for photo compression, passport size photo maker, image resizer, background remover and format converter.",
       "inLanguage": ["en", "hi"]
     },

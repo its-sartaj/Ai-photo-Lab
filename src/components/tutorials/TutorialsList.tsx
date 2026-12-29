@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { TUTORIALS_DATA } from '../../data/tutorialsData';
 import { TutorialItem, ToolId } from '../../types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { formatReadTime } from '../../i18n/translations';
 import { BookOpen, Clock, ArrowRight, Search, Sparkles } from 'lucide-react';
 
 interface TutorialsListProps {
@@ -107,7 +108,7 @@ export const TutorialsList: React.FC<TutorialsListProps> = ({
                   </span>
                   <span className="text-slate-400 flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
-                    {tut.readTime}
+                    {formatReadTime(tut.readTime, language)}
                   </span>
                 </div>
 

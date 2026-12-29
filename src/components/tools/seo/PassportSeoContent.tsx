@@ -31,7 +31,7 @@ export const PassportSeoContent: React.FC = () => {
     },
     {
       exam: 'IBPS & SBI (Bank PO / Clerk)',
-      photoDim: '4.5 cm x 3.5 cm (200 x 230 px)',
+      photoDim: '3.5 × 4.5 cm (200 × 230 px)',
       photoSize: '20 KB to 50 KB',
       sigDim: '140 x 60 px (White paper)',
       sigSize: '10 KB to 20 KB',
@@ -67,7 +67,7 @@ export const PassportSeoContent: React.FC = () => {
     },
     {
       exam: 'PAN Card (NSDL / UTIITSL)',
-      photoDim: '3.5 cm x 2.5 cm (200 DPI)',
+      photoDim: '2.5 × 3.5 cm (200 DPI)',
       photoSize: 'Under 50 KB',
       sigDim: '4.5 cm x 2.0 cm',
       sigSize: 'Under 50 KB',

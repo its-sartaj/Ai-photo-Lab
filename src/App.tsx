@@ -1,10 +1,11 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { PageView, ToolId, TutorialItem } from './types';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
 import { AdSenseBanner } from './components/AdSenseBanner';
+import { TUTORIALS_DATA } from './data/tutorialsData';
 import {
   Sliders,
   Maximize2,
@@ -53,8 +54,11 @@ function MainApp() {
   const { language, t } = useLanguage();
   const [currentView, setCurrentView] = useState<PageView>('home');
   const [activeTool, setActiveTool] = useState<ToolId>('compress');
+  const [activePreset, setActivePreset] = useState<string | null>(null);
   const [selectedTutorial, setSelectedTutorial] = useState<TutorialItem | null>(null);
   const [isAdGuideOpen, setIsAdGuideOpen] = useState(false);
+  const toolBarScrollRef = useRef<HTMLDivElement>(null);
+  const toolTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   // Parse URL query params and handle browser back/forward navigation
   useEffect(() => {
@@ -63,19 +67,20 @@ function MainApp() {
       const params = new URLSearchParams(window.location.search);
       const toolParam = params.get('tool') as ToolId | null;
       const viewParam = params.get('view') as PageView | null;
+      const presetParam = params.get('preset');
       const tutId = params.get('tut');
+
+      setActivePreset(presetParam);
 
       // 1. Check tutorial ID first to ensure direct /tutorials/?tut=id deep-links always render
       if (tutId) {
-        import('./data/tutorialsData').then(({ TUTORIALS_DATA }) => {
-          const match = TUTORIALS_DATA.find((t) => t.id === tutId);
-          if (match) {
-            setSelectedTutorial(match);
-            setCurrentView('tutorial-detail');
-          } else {
-            setCurrentView('tutorials');
-          }
-        });
+        const match = TUTORIALS_DATA.find((item) => item.id === tutId);
+        if (match) {
+          setSelectedTutorial(match);
+          setCurrentView('tutorial-detail');
+        } else {
+          setCurrentView('tutorials');
+        }
         return;
       }
 
@@ -185,7 +190,7 @@ function MainApp() {
     } else if (currentView === 'tutorial-detail' && selectedTutorial) {
       pageTitle = `${language === 'hi' ? selectedTutorial.titleHi : selectedTutorial.titleEn} - AI Photo Lab`;
       pageDesc = language === 'hi' ? selectedTutorial.descriptionHi : selectedTutorial.descriptionEn;
-      pageCanonical = `https://www.aiphotolab.publicvm.com/?tut=${selectedTutorial.id}`;
+      pageCanonical = `https://www.aiphotolab.publicvm.com/tutorials/?tut=${selectedTutorial.id}`;
     } else if (currentView === 'tutorials') {
       pageTitle = language === 'hi'
         ? 'फोटो एडिटिंग और कंप्रेशन गाइड्स (Hindi Guides) - AI Photo Lab'
@@ -237,7 +242,7 @@ function MainApp() {
   }, [currentView, activeTool, selectedTutorial, language]);
 
   // Update browser URL query without reload
-  const updateUrl = (view: PageView, tool?: ToolId, tutId?: string) => {
+  const updateUrl = (view: PageView, tool?: ToolId, tutId?: string, preset?: string | null) => {
     let newPath = '/';
     const params = new URLSearchParams();
     const existingLang = new URLSearchParams(window.location.search).get('lang');
@@ -245,6 +250,9 @@ function MainApp() {
     if (view === 'tool' && tool) {
       const slug = tool === 'passport' ? 'passport-photo' : tool;
       newPath = `/${slug}/`;
+      if (preset) {
+        params.set('preset', preset);
+      }
     } else if (view === 'tutorial-detail' && tutId) {
       newPath = '/tutorials/';
       params.set('tut', tutId);
@@ -261,18 +269,52 @@ function MainApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSelectTool = (toolId: ToolId) => {
+  // Auto-scroll active tool pill cleanly into view without clipping its edge
+  useEffect(() => {
+    if (currentView !== 'tool') return;
+    const container = toolBarScrollRef.current;
+    const activeBtn = toolTabRefs.current[activeTool];
+    if (!container || !activeBtn) return;
+
+    const scrollActiveIntoView = () => {
+      const containerRect = container.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const fadePad = 24;
+      const targetLeft =
+        activeBtn.offsetLeft - container.clientWidth / 2 + activeBtn.offsetWidth / 2;
+      if (btnRect.left < containerRect.left + fadePad || btnRect.right > containerRect.right - fadePad) {
+        container.scrollTo({
+          left: Math.max(0, targetLeft),
+          behavior: 'auto',
+        });
+      }
+    };
+
+    const rafId = requestAnimationFrame(scrollActiveIntoView);
+    const timeoutId = window.setTimeout(scrollActiveIntoView, 120);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+    };
+  }, [activeTool, currentView, language]);
+
+  const handleSelectTool = (toolId: ToolId, options?: { preset?: string }) => {
+    const nextPreset = options?.preset || null;
     setActiveTool(toolId);
+    setActivePreset(nextPreset);
     setCurrentView('tool');
-    updateUrl('tool', toolId);
+    updateUrl('tool', toolId, undefined, nextPreset);
   };
 
   const handleNavigateView = (view: PageView) => {
+    setActivePreset(null);
     setCurrentView(view);
     updateUrl(view);
   };
 
   const handleSelectTutorial = (tutorial: TutorialItem) => {
+    setActivePreset(null);
     setSelectedTutorial(tutorial);
     setCurrentView('tutorial-detail');
     updateUrl('tutorial-detail', undefined, tutorial.id);
@@ -301,35 +343,45 @@ function MainApp() {
       <main className="flex-1">
         {/* If inside tool view: render quick tool-switcher bar */}
         {currentView === 'tool' && (
-          <div className="bg-white border-b border-purple-100 shadow-xs py-3 px-4">
-            <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+          <div className="bg-white border-b border-purple-100 shadow-xs py-2.5 px-3 sm:px-4">
+            <div className="max-w-6xl mx-auto flex items-center gap-3 min-w-0">
               <button
                 onClick={() => handleNavigateView('home')}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-purple-600 transition-colors shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-purple-600 transition-colors shrink-0 pr-3 border-r border-slate-200 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{language === 'hi' ? 'होम' : 'Home'}</span>
               </button>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none text-xs">
-                {toolsTabList.map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive = activeTool === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => handleSelectTool(tab.id)}
-                      className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
-                        isActive
-                          ? 'bg-purple-600 text-white shadow-xs'
-                          : 'bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-purple-700'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span>{tab.name}</span>
-                    </button>
-                  );
-                })}
+              <div className="relative flex-1 min-w-0">
+                <div className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-white to-transparent z-10" />
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-3 bg-gradient-to-l from-white to-transparent z-10" />
+                <div
+                  ref={toolBarScrollRef}
+                  className="flex items-center gap-1.5 overflow-x-auto py-1 px-4 scroll-px-5 scrollbar-none text-xs"
+                >
+                  {toolsTabList.map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = activeTool === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        ref={(el) => {
+                          toolTabRefs.current[tab.id] = el;
+                        }}
+                        onClick={() => handleSelectTool(tab.id)}
+                        className={`shrink-0 px-3 py-1.5 rounded-xl font-bold whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
+                          isActive
+                            ? 'bg-purple-600 text-white shadow-xs'
+                            : 'bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-purple-700'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span>{tab.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
@@ -348,8 +400,8 @@ function MainApp() {
         {currentView === 'tool' && (
           <Suspense fallback={<ToolLoadingFallback />}>
             <div key={activeTool}>
-              {activeTool === 'compress' && <CompressorTool />}
-              {activeTool === 'resize' && <ResizerTool />}
+              {activeTool === 'compress' && <CompressorTool initialPreset={activePreset} />}
+              {activeTool === 'resize' && <ResizerTool initialPreset={activePreset} />}
               {activeTool === 'convert' && <ConverterTool />}
               {activeTool === 'crop' && <CropperTool />}
               {activeTool === 'passport' && <PassportTool />}
@@ -425,6 +477,7 @@ function MainApp() {
       <Footer
         onNavigateView={handleNavigateView}
         onSelectTool={handleSelectTool}
+        onSelectTutorial={handleSelectTutorial}
         onOpenAdGuide={() => setIsAdGuideOpen(true)}
       />
 

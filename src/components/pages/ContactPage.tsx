@@ -26,7 +26,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigateView }) => {
   const supportEmail = 'support@aiphotolab.publicvm.com';
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 py-10">
+    <div className="w-full max-w-5xl mx-auto px-4 py-10">
       {/* Page Header */}
       <div className="text-center max-w-2xl mx-auto mb-12">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold mb-3">
@@ -59,16 +59,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onNavigateView }) => {
 
           <a
             href={`mailto:${contactEmail}`}
-            className="flex items-center gap-3 p-3.5 rounded-2xl bg-purple-50 hover:bg-purple-100/70 border border-purple-200 transition-colors group"
+            className="flex items-center gap-3 p-3 rounded-2xl bg-purple-50 hover:bg-purple-100/70 border border-purple-200 transition-colors group"
           >
-            <div className="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0">
-              <Mail className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0">
+              <Mail className="w-4 h-4" />
             </div>
-            <div className="overflow-hidden">
+            <div className="min-w-0 flex-1">
               <span className="block text-[11px] text-purple-600 font-semibold uppercase">
                 {language === 'hi' ? 'ईमेल आईडी' : 'Direct Email'}
               </span>
-              <span className="text-xs md:text-sm font-bold text-slate-900 truncate block group-hover:text-purple-700">
+              <span className="text-[12.5px] font-bold text-slate-900 [overflow-wrap:anywhere] leading-snug block group-hover:text-purple-700">
                 {contactEmail}
               </span>
             </div>

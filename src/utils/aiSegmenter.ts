@@ -223,26 +223,25 @@ function interpolateAndSmoothMask(
 
       let alphaVal: number;
       if (isBinaryCategory) {
-        // DeepLab category mask with smooth anti-aliased edge
-        if (val <= 0.25) {
+        // DeepLab category mask with crisp anti-aliased edge
+        if (val <= 0.35) {
           alphaVal = 0;
-        } else if (val >= 0.75) {
+        } else if (val >= 0.7) {
           alphaVal = 255;
           foregroundPixels++;
         } else {
-          alphaVal = Math.round(((val - 0.25) / 0.5) * 255);
+          alphaVal = Math.round(((val - 0.35) / 0.35) * 255);
           foregroundPixels += val;
         }
       } else {
-        // Continuous probability confidence mask (Selfie Segmenter - Laptop Perfect Formula)
-        if (val <= 0.25) {
+        // Tightened confidence ramp to suppress faint muddy halos in fallback mode
+        if (val <= 0.38) {
           alphaVal = 0;
-        } else if (val >= 0.75) {
+        } else if (val >= 0.68) {
           alphaVal = 255;
           foregroundPixels++;
         } else {
-          // Smooth hair & silhouette edge feathering
-          const normalized = (val - 0.25) / 0.5;
+          const normalized = (val - 0.38) / 0.3;
           alphaVal = Math.round(normalized * 255);
           foregroundPixels += val;
         }
@@ -262,6 +261,197 @@ function interpolateAndSmoothMask(
   const foregroundRatio = foregroundPixels / (targetWidth * targetHeight);
 
   return { mask: finalMask, confidenceScore, foregroundRatio };
+}
+
+/**
+ * Cleans up uniform studio background halos and enclosed arm/waist/leg gaps
+ * left behind by low-res neural masks (e.g. MediaPipe Selfie Segmenter 256×256).
+ * Only activates when the detected exterior background is genuinely uniform
+ * so complex natural scenes are never eroded.
+ */
+function refineStudioFallbackMask(
+  mask: Uint8Array,
+  imageSource: HTMLImageElement | HTMLCanvasElement,
+  targetWidth: number,
+  targetHeight: number
+): Uint8Array {
+  try {
+    const sampleCanvas = document.createElement('canvas');
+    sampleCanvas.width = targetWidth;
+    sampleCanvas.height = targetHeight;
+    const ctx = sampleCanvas.getContext('2d');
+    if (!ctx) return mask;
+    ctx.drawImage(imageSource, 0, 0, targetWidth, targetHeight);
+    const data = ctx.getImageData(0, 0, targetWidth, targetHeight).data;
+
+    const total = targetWidth * targetHeight;
+
+    // 1. Sample exterior background color from confident transparent pixels (stride for speed)
+    let sumR = 0;
+    let sumG = 0;
+    let sumB = 0;
+    let count = 0;
+    const stride = Math.max(1, Math.floor(total / 25000));
+    for (let i = 0; i < total; i += stride) {
+      if (mask[i] < 12) {
+        const idx = i * 4;
+        sumR += data[idx];
+        sumG += data[idx + 1];
+        sumB += data[idx + 2];
+        count++;
+      }
+    }
+
+    if (count < 50) return mask;
+    const bgR = sumR / count;
+    const bgG = sumG / count;
+    const bgB = sumB / count;
+
+    // 2. Measure uniformity (std dev); skip cleanup on busy multi-color outdoor backgrounds
+    let varSum = 0;
+    for (let i = 0; i < total; i += stride) {
+      if (mask[i] < 12) {
+        const idx = i * 4;
+        const dr = data[idx] - bgR;
+        const dg = data[idx + 1] - bgG;
+        const db = data[idx + 2] - bgB;
+        varSum += dr * dr + dg * dg + db * db;
+      }
+    }
+    const stdDev = Math.sqrt(varSum / count);
+    if (stdDev > 30) return mask;
+
+    const refined = new Uint8Array(mask);
+
+    // 3. Connected flood-fill from transparent background into matching outer halos & open gaps
+    const visited = new Uint8Array(total);
+    const queue = new Int32Array(total);
+    let head = 0;
+    let tail = 0;
+    const floodThreshold = 26;
+    const floodThresholdSq = floodThreshold * floodThreshold;
+
+    for (let i = 0; i < total; i++) {
+      if (refined[i] < 20) {
+        visited[i] = 1;
+        queue[tail++] = i;
+      }
+    }
+
+    while (head < tail) {
+      const pos = queue[head++];
+      const px = pos % targetWidth;
+      const py = (pos - px) / targetWidth;
+
+      const neighbors = [
+        px > 0 ? pos - 1 : -1,
+        px < targetWidth - 1 ? pos + 1 : -1,
+        py > 0 ? pos - targetWidth : -1,
+        py < targetHeight - 1 ? pos + targetWidth : -1,
+      ];
+
+      for (let n = 0; n < 4; n++) {
+        const nb = neighbors[n];
+        if (nb < 0 || visited[nb]) continue;
+        visited[nb] = 1;
+
+        const bIdx = nb * 4;
+        const dr = data[bIdx] - bgR;
+        const dg = data[bIdx + 1] - bgG;
+        const db = data[bIdx + 2] - bgB;
+        const distSq = dr * dr + dg * dg + db * db;
+
+        if (distSq <= floodThresholdSq) {
+          refined[nb] = 0;
+          queue[tail++] = nb;
+        }
+      }
+    }
+
+    // 4. Remove flat, uniform trapped interior studio background gaps (arm-head, waist, between legs)
+    // Only remove connected flat components matching (bgR, bgG, bgB) very tightly (dist <= 13)
+    // with >= 25 pixels so tiny eye highlights or textured white shoes stay untouched.
+    const holeVisited = new Uint8Array(total);
+    const tightDistSq = 13 * 13;
+    const compQueue = new Int32Array(Math.min(total, 200000));
+
+    for (let i = 0; i < total; i++) {
+      if (refined[i] === 0 || holeVisited[i]) continue;
+      const bIdx = i * 4;
+      const dr = data[bIdx] - bgR;
+      const dg = data[bIdx + 1] - bgG;
+      const db = data[bIdx + 2] - bgB;
+      if (dr * dr + dg * dg + db * db > tightDistSq) continue;
+
+      let cHead = 0;
+      let cTail = 0;
+      let touchesBg = false;
+      compQueue[cTail++] = i;
+      holeVisited[i] = 1;
+
+      while (cHead < cTail && cTail < compQueue.length - 4) {
+        const pos = compQueue[cHead++];
+        const px = pos % targetWidth;
+        const py = (pos - px) / targetWidth;
+
+        const neighbors = [
+          px > 0 ? pos - 1 : -1,
+          px < targetWidth - 1 ? pos + 1 : -1,
+          py > 0 ? pos - targetWidth : -1,
+          py < targetHeight - 1 ? pos + targetWidth : -1,
+        ];
+
+        for (let n = 0; n < 4; n++) {
+          const nb = neighbors[n];
+          if (nb < 0) continue;
+          if (refined[nb] === 0) {
+            touchesBg = true;
+            continue;
+          }
+          if (holeVisited[nb]) continue;
+          const nIdx = nb * 4;
+          const ndr = data[nIdx] - bgR;
+          const ndg = data[nIdx + 1] - bgG;
+          const ndb = data[nIdx + 2] - bgB;
+          if (ndr * ndr + ndg * ndg + ndb * ndb <= tightDistSq) {
+            holeVisited[nb] = 1;
+            compQueue[cTail++] = nb;
+          }
+        }
+      }
+
+      // Erase smooth uniform studio patches that either contain >= 40 px of exact background color
+      // OR touch the existing transparent background (>= 16 px).
+      if ((cTail >= 40 && !touchesBg) || (cTail >= 16 && touchesBg)) {
+        // Guard: ignore bottom 10% flat white shoe soles if very narrow and not touching outer bg
+        for (let k = 0; k < cTail; k++) {
+          const pos = compQueue[k];
+          const py = Math.floor(pos / targetWidth);
+          if (!touchesBg && py > targetHeight * 0.9) continue;
+          refined[pos] = 0;
+        }
+      }
+    }
+
+    // 5. Crisp edge defringe: strip remaining faint semi-transparent background halos
+    const haloDistSq = 46 * 46;
+    for (let i = 0; i < total; i++) {
+      const a = refined[i];
+      if (a > 0 && a < 230) {
+        const idx = i * 4;
+        const dr = data[idx] - bgR;
+        const dg = data[idx + 1] - bgG;
+        const db = data[idx + 2] - bgB;
+        if (dr * dr + dg * dg + db * db <= haloDistSq) {
+          refined[i] = 0;
+        }
+      }
+    }
+
+    return refined;
+  } catch {
+    return mask;
+  }
 }
 
 /**
@@ -335,9 +525,10 @@ export async function runAiSegmentation(
 
         // If person was found with reasonable coverage (> 2% of the image)
         if (foregroundRatio >= 0.02 || mode === 'portrait') {
-          if (onProgress) onProgress('Refining hair strands and edges...');
+          if (onProgress) onProgress('Refining edges & clearing trapped background gaps...');
+          const refinedMask = refineStudioFallbackMask(mask, imageSource, targetWidth, targetHeight);
           return {
-            mask,
+            mask: refinedMask,
             confidenceScore,
             modelName: 'MediaPipe Selfie Segmenter (Browser-Side)',
             detectedSubjectType: 'portrait',
@@ -408,8 +599,9 @@ export async function runAiSegmentation(
             maskObj.close();
           } catch {}
 
+          const refinedMask = refineStudioFallbackMask(mask, imageSource, targetWidth, targetHeight);
           return {
-            mask,
+            mask: refinedMask,
             confidenceScore: Math.max(75, confidenceScore),
             modelName: 'MediaPipe DeepLab V3 (Object / Product AI)',
             detectedSubjectType: 'object',

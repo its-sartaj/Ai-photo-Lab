@@ -136,7 +136,7 @@ export const translations = {
       subtitle: 'Learn file optimization, aspect ratio math, print resolutions, and government form requirements in simple terms.',
       readMore: 'Read Full Tutorial',
       viewAll: 'View All Tutorials',
-      backToTutorials: '← Back to All Tutorials',
+      backToTutorials: 'Back to All Tutorials',
     },
     footer: {
       aboutText: 'AI Photo Lab provides fast, free, browser-executed photo processing utilities. No photos are ever uploaded to a server, ensuring 100% data privacy and security.',
@@ -292,7 +292,7 @@ export const translations = {
       subtitle: 'फाइल साइज कम करने, सही फॉर्मेट चुनने, प्रिंटिंग DPI और सरकारी फॉर्म के फोटो नियम सरल हिंदी में समझें।',
       readMore: 'पूरा ट्यूटोरियल पढ़ें',
       viewAll: 'सभी ट्यूटोरियल्स देखें',
-      backToTutorials: '← सभी ट्यूटोरियल्स पर वापस जाएं',
+      backToTutorials: 'सभी ट्यूटोरियल्स पर वापस जाएं',
     },
     footer: {
       aboutText: 'AI Photo Lab एक आधुनिक वेब टूल है जहाँ सभी फोटो आपके ब्राउज़र में ही प्रोसेस होती हैं। आपकी कोई भी फोटो किसी सर्वर पर स्टोर नहीं होती। 100% गोपनीयता की गारंटी।',
@@ -312,3 +312,12 @@ export const translations = {
     },
   },
 };
+
+export function formatReadTime(readTime: string, language: 'en' | 'hi'): string {
+  if (language !== 'hi') return readTime;
+  const match = readTime.match(/(\d+)/);
+  if (match) {
+    return `${match[1]} मिनट पढ़ें`;
+  }
+  return readTime.replace(/min read/i, 'मिनट पढ़ें');
+}

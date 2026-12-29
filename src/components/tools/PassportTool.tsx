@@ -5,9 +5,12 @@ import {
   formatBytes,
   loadImageFromFile,
   makePassportPhoto,
+  renderMaskCompositeToCanvas,
   triggerDownload,
 } from '../../utils/imageEngine';
-import { Download, RefreshCw, Zap, ShieldCheck, Check, Sliders, AlertCircle } from 'lucide-react';
+import { runAiSegmentation } from '../../utils/aiSegmenter';
+import { runHdBackgroundRemoval } from '../../utils/hdBgRemover';
+import { Download, RefreshCw, Zap, ShieldCheck, Check, Sliders, AlertCircle, Sparkles, Loader2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { PassportSeoContent } from './seo/PassportSeoContent';
 
@@ -62,6 +65,11 @@ export const PassportTool: React.FC = () => {
   const [selectedPreset, setSelectedPreset] = useState<PresetOption>(PRESETS[0]);
   const [targetKb, setTargetKb] = useState<number>(PRESETS[0].targetKb);
   const [bgColor, setBgColor] = useState<string>('#ffffff');
+  const [removeBgEnabled, setRemoveBgEnabled] = useState<boolean>(false);
+  const [isRemovingBg, setIsRemovingBg] = useState<boolean>(false);
+  const [bgRemoveError, setBgRemoveError] = useState<string | null>(null);
+  const [cutoutMaskVersion, setCutoutMaskVersion] = useState<number>(0);
+  const cutoutMaskRef = React.useRef<{ mask: Uint8Array; sourceCanvas: HTMLCanvasElement } | null>(null);
   const [showFaceGuide, setShowFaceGuide] = useState<boolean>(true);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [result, setResult] = useState<{
@@ -75,12 +83,71 @@ export const PassportTool: React.FC = () => {
     try {
       setIsProcessing(true);
       setFile(selectedFile);
+      cutoutMaskRef.current = null;
+      setCutoutMaskVersion(0);
+      setRemoveBgEnabled(false);
+      setBgRemoveError(null);
       const img = await loadImageFromFile(selectedFile);
       setOriginalImage(img);
     } catch (err) {
       console.error(err);
     } finally {
       setIsProcessing(false);
+    }
+  };
+
+  const handleToggleRemoveBg = async () => {
+    if (!originalImage) return;
+    if (removeBgEnabled) {
+      setRemoveBgEnabled(false);
+      return;
+    }
+
+    if (cutoutMaskRef.current) {
+      setRemoveBgEnabled(true);
+      return;
+    }
+
+    try {
+      setIsRemovingBg(true);
+      setBgRemoveError(null);
+
+      // Prepare capped working canvas for fast private on-device segmentation
+      const natW = originalImage.naturalWidth || originalImage.width;
+      const natH = originalImage.naturalHeight || originalImage.height;
+      const maxDim = 900;
+      const scale = Math.max(natW, natH) > maxDim ? maxDim / Math.max(natW, natH) : 1;
+      const w = Math.max(1, Math.round(natW * scale));
+      const h = Math.max(1, Math.round(natH * scale));
+
+      const srcCanvas = document.createElement('canvas');
+      srcCanvas.width = w;
+      srcCanvas.height = h;
+      const ctx = srcCanvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      ctx.drawImage(originalImage, 0, 0, w, h);
+
+      let mask: Uint8Array;
+      try {
+        const hdRes = await runHdBackgroundRemoval(srcCanvas, { quality: 'fast' });
+        mask = hdRes.mask;
+      } catch (hdErr) {
+        console.warn('Passport HD AI unavailable, falling back to MediaPipe:', hdErr);
+        const mpRes = await runAiSegmentation(srcCanvas, w, h, undefined, { mode: 'portrait' });
+        mask = mpRes.mask;
+      }
+      cutoutMaskRef.current = { mask, sourceCanvas: srcCanvas };
+      setCutoutMaskVersion((v) => v + 1);
+      setRemoveBgEnabled(true);
+    } catch (err: any) {
+      setBgRemoveError(
+        language === 'hi'
+          ? 'ऑन-डिवाइस AI बैकग्राउंड हटाने में समस्या आई। कृपया दूसरी साफ़ फोटो आज़माएं।'
+          : err?.message || 'Private AI background removal failed. Please try a clearer portrait photo.'
+      );
+      setRemoveBgEnabled(false);
+    } finally {
+      setIsRemovingBg(false);
     }
   };
 
@@ -96,8 +163,30 @@ export const PassportTool: React.FC = () => {
     const generatePassport = async () => {
       setIsProcessing(true);
       try {
+        let imageForPassport: HTMLImageElement = originalImage;
+
+        if (removeBgEnabled && cutoutMaskRef.current && selectedPreset.id !== 'signature') {
+          const { mask, sourceCanvas } = cutoutMaskRef.current;
+          const compCanvas = document.createElement('canvas');
+          renderMaskCompositeToCanvas(
+            sourceCanvas,
+            mask,
+            compCanvas,
+            'custom',
+            bgColor
+          );
+          const compUrl = compCanvas.toDataURL('image/png');
+          const compImg = new Image();
+          compImg.src = compUrl;
+          await new Promise<void>((resolve, reject) => {
+            compImg.onload = () => resolve();
+            compImg.onerror = () => reject(new Error('Failed to load composited passport image'));
+          });
+          imageForPassport = compImg;
+        }
+
         const res = await makePassportPhoto(
-          originalImage,
+          imageForPassport,
           selectedPreset.width,
           selectedPreset.height,
           targetKb,
@@ -123,7 +212,7 @@ export const PassportTool: React.FC = () => {
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [originalImage, selectedPreset, targetKb, bgColor]);
+  }, [originalImage, selectedPreset, targetKb, bgColor, removeBgEnabled, cutoutMaskVersion]);
 
   const resultUrlRef = React.useRef<string | null>(null);
 
@@ -314,10 +403,46 @@ export const PassportTool: React.FC = () => {
             </div>
 
             {/* Background Color replacement */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-2">
-                {t.toolLabels.bgColor}
-              </label>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t.toolLabels.bgColor}
+                </label>
+                {selectedPreset.id !== 'signature' && (
+                  <button
+                    type="button"
+                    disabled={isRemovingBg}
+                    onClick={handleToggleRemoveBg}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer disabled:opacity-60 ${
+                      removeBgEnabled
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100'
+                    }`}
+                  >
+                    {isRemovingBg ? (
+                      <>
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <span>{language === 'hi' ? 'प्रोसेसिंग...' : 'Removing...'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3 h-3" />
+                        <span>
+                          {removeBgEnabled
+                            ? (language === 'hi' ? 'AI बैकग्राउंड हटाया ✓' : 'AI BG Removed ✓')
+                            : (language === 'hi' ? 'बैकग्राउंड हटाएं (Private AI)' : 'Remove BG (Private AI)')}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+              {bgRemoveError && (
+                <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{bgRemoveError}</span>
+                </div>
+              )}
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { name: t.toolLabels.white, color: '#ffffff' },

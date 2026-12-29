@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { ToolId, TutorialItem, PageView } from '../types';
 import { useLanguage } from '../i18n/LanguageContext';
+import { formatReadTime } from '../i18n/translations';
 import { FEATURED_TUTORIALS } from '../data/featuredTutorials';
+import { TUTORIALS_DATA } from '../data/tutorialsData';
+import { EXAM_PRESETS } from '../data/examPresets';
 import { AdSenseBanner } from './AdSenseBanner';
 import {
   Sliders,
@@ -22,7 +25,7 @@ import {
 } from 'lucide-react';
 
 interface HomePageProps {
-  onSelectTool: (toolId: ToolId) => void;
+  onSelectTool: (toolId: ToolId, options?: { preset?: string }) => void;
   onSelectTutorial: (tutorial: TutorialItem) => void;
   onNavigateView: (view: PageView) => void;
   onOpenAdGuide?: () => void;
@@ -103,11 +106,33 @@ export const HomePage: React.FC<HomePageProps> = ({
     },
   ];
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
   const filteredTools = allTools.filter(
     (tool) =>
-      tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      tool.desc.toLowerCase().includes(searchQuery.toLowerCase())
+      !normalizedQuery ||
+      tool.name.toLowerCase().includes(normalizedQuery) ||
+      tool.desc.toLowerCase().includes(normalizedQuery) ||
+      tool.id.toLowerCase().includes(normalizedQuery) ||
+      tool.badge.toLowerCase().includes(normalizedQuery)
   );
+
+  const filteredTutorials = normalizedQuery
+    ? TUTORIALS_DATA.filter((tut) => {
+        const haystack = [
+          tut.titleEn,
+          tut.titleHi,
+          tut.descriptionEn,
+          tut.descriptionHi,
+          tut.category,
+          tut.categoryHi,
+          tut.id,
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(normalizedQuery);
+      })
+    : [];
 
   const featuredTutorials = FEATURED_TUTORIALS;
 
@@ -138,62 +163,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     },
   ];
 
-  const examSpecs = [
-    {
-      exam: 'SSC (CGL, CHSL, GD, MTS, CPO)',
-      examHi: 'एसएससी (CGL, CHSL, GD, MTS)',
-      photoSize: '20 KB – 50 KB (3.5 × 4.5 cm / 100×120 px)',
-      sigSize: '10 KB – 20 KB (4.0 × 2.0 cm / 140×60 px)',
-      notes: 'White or light background, clear face without spectacles/cap.',
-      notesHi: 'सफेद या हल्का बैकग्राउंड, बिना चश्मे/टोपी के स्पष्ट चेहरा।',
-      tool: 'compress' as ToolId,
-    },
-    {
-      exam: 'UPSC (Civil Services CSE, NDA, CDS)',
-      examHi: 'यूपीएससी (CSE, NDA, CDS)',
-      photoSize: '20 KB – 300 KB (Min 350×350 px, Max 1000×1000 px)',
-      sigSize: '20 KB – 300 KB (Min 350×350 px)',
-      notes: 'Photo taken within 10 days, name of candidate and date printed on photo.',
-      notesHi: '10 दिन के अंदर खींची फोटो, फोटो पर नाम और तारीख आवश्यक।',
-      tool: 'passport' as ToolId,
-    },
-    {
-      exam: 'IBPS / SBI Banking (PO & Clerk)',
-      examHi: 'आईबीपीएस / एसबीआई बैंक (PO, Clerk)',
-      photoSize: '20 KB – 50 KB (200 × 230 pixels, 4.5 × 3.5 cm)',
-      sigSize: '10 KB – 20 KB (140 × 60 pixels)',
-      notes: 'Light colored or white background, black ink pen signature.',
-      notesHi: 'हल्का या सफेद बैकग्राउंड, काली स्याही से हस्ताक्षर।',
-      tool: 'compress' as ToolId,
-    },
-    {
-      exam: 'Railway RRB (NTPC, Group D, ALP)',
-      examHi: 'रेलवे आरआरबी (NTPC, Group D, ALP)',
-      photoSize: '20 KB – 50 KB (35 × 45 mm, Color Photo)',
-      sigSize: '10 KB – 40 KB (White paper with black/blue pen)',
-      notes: 'Plain white background, no selfie, front view looking straight.',
-      notesHi: 'सफेद बैकग्राउंड, सेल्फी मान्य नहीं, सामने सीधी नजर।',
-      tool: 'passport' as ToolId,
-    },
-    {
-      exam: 'State PSCs (UPPSC, BPSC, MPPSC, MPSC)',
-      examHi: 'राज्य लोक सेवा आयोग (UPPSC, BPSC, MPPSC)',
-      photoSize: '20 KB – 50 KB (3.5 × 4.5 cm)',
-      sigSize: '10 KB – 20 KB (3.5 × 1.5 cm)',
-      notes: 'Color photograph with white background, JPEG format only.',
-      notesHi: 'सफेद बैकग्राउंड वाली रंगीन फोटो, केवल JPEG फॉर्मेट।',
-      tool: 'compress' as ToolId,
-    },
-    {
-      exam: 'PAN Card (NSDL / UTIITSL)',
-      examHi: 'पैन कार्ड (NSDL / UTIITSL)',
-      photoSize: 'Under 50 KB (3.5 × 2.5 cm / 200 DPI)',
-      sigSize: 'Under 50 KB (2.0 × 4.5 cm / 200 DPI)',
-      notes: 'Color photograph 200 DPI, Signature in rectangular box.',
-      notesHi: '200 DPI रंगीन फोटो, निर्धारित बॉक्स में हस्ताक्षर।',
-      tool: 'resize' as ToolId,
-    },
-  ];
+  const examSpecs = EXAM_PRESETS;
 
   return (
     <div className="w-full">
@@ -202,12 +172,12 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
           {/* H1 Heading */}
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight sm:leading-tight">
-            Your Everyday Photo Utility Toolkit
+            {t.tagline}
           </h1>
 
           {/* Subheading */}
           <p className="mt-2.5 sm:mt-3 text-sm sm:text-base md:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Lightweight client-side tools for instant cropping, resizing, and conversion.
+            {t.subtagline}
           </p>
 
           {/* Feature Badges Bar */}
@@ -239,9 +209,9 @@ export const HomePage: React.FC<HomePageProps> = ({
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="mr-3 text-xs text-slate-400 hover:text-slate-600 px-2 py-1 cursor-pointer"
+                  className="mr-3 text-xs text-slate-400 hover:text-slate-600 px-2 py-1 cursor-pointer shrink-0"
                 >
-                  Clear
+                  {language === 'hi' ? 'साफ़ करें' : 'Clear'}
                 </button>
               )}
             </div>
@@ -262,7 +232,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => onSelectTool('passport')}
               className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-purple-500 hover:text-purple-600 font-semibold transition-colors cursor-pointer"
             >
-              {language === 'hi' ? 'पासपोर्ट (SSC/UPSC)' : 'Passport (35x45mm)'}
+              {language === 'hi' ? 'पासपोर्ट (35×45mm)' : 'Passport (35×45mm)'}
             </button>
             <button
               onClick={() => onSelectTool('resize')}
@@ -272,16 +242,15 @@ export const HomePage: React.FC<HomePageProps> = ({
             </button>
             <button
               onClick={() => onSelectTool('video-compress')}
-              className="px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700 hover:bg-purple-100 font-bold transition-colors cursor-pointer flex items-center gap-1"
+              className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-purple-500 hover:text-purple-600 font-semibold transition-colors cursor-pointer"
             >
-              <Film className="w-3 h-3" />
-              <span>{language === 'hi' ? 'वीडियो कंप्रेसर' : 'Video Compressor'}</span>
+              {language === 'hi' ? 'वीडियो कंप्रेसर' : 'Video Compressor'}
             </button>
             <button
               onClick={() => onSelectTool('convert')}
               className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:border-purple-500 hover:text-purple-600 font-semibold transition-colors cursor-pointer"
             >
-              WebP Converter
+              {language === 'hi' ? 'WebP कन्वर्टर' : 'WebP Converter'}
             </button>
           </div>
         </div>
@@ -346,6 +315,85 @@ export const HomePage: React.FC<HomePageProps> = ({
             );
           })}
         </div>
+
+        {/* Empty tool state + Matching Tutorials/Guides when searching */}
+        {normalizedQuery && filteredTools.length === 0 && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            {language === 'hi'
+              ? `"${searchQuery}" के लिए कोई टूल नहीं मिला।`
+              : `No tools matched "${searchQuery}".`}
+          </div>
+        )}
+
+        {normalizedQuery && (
+          <div className="mt-10">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-slate-900">
+                {language === 'hi'
+                  ? `मिलती-जुलती गाइड्स और ट्यूटोरियल्स (${filteredTutorials.length})`
+                  : `Matching Guides & Tutorials (${filteredTutorials.length})`}
+              </h3>
+              <button
+                type="button"
+                onClick={() => onNavigateView('tutorials')}
+                className="text-xs font-bold text-purple-600 hover:text-purple-700 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>{t.tutorialsSection.viewAll}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {filteredTutorials.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredTutorials.map((tut) => {
+                  const title = language === 'hi' ? tut.titleHi : tut.titleEn;
+                  const desc = language === 'hi' ? tut.descriptionHi : tut.descriptionEn;
+                  const cat = language === 'hi' ? tut.categoryHi : tut.category;
+                  const href = `/tutorials/?tut=${encodeURIComponent(tut.id)}${language === 'hi' ? '&lang=hi' : ''}`;
+                  return (
+                    <a
+                      key={tut.id}
+                      href={href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onSelectTutorial(tut);
+                      }}
+                      className="group bg-white rounded-2xl border border-slate-200 hover:border-purple-400 p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between text-inherit no-underline"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between text-xs mb-2">
+                          <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-semibold border border-purple-100">
+                            {cat}
+                          </span>
+                          <span className="text-slate-500 flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {formatReadTime(tut.readTime, language)}
+                          </span>
+                        </div>
+                        <h4 className="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors line-clamp-2 mb-1.5">
+                          {title}
+                        </h4>
+                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          {desc}
+                        </p>
+                      </div>
+                      <div className="pt-3 mt-3 border-t border-slate-100 flex items-center gap-1 text-xs font-bold text-purple-600">
+                        <span>{t.tutorialsSection.readMore}</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+                {language === 'hi'
+                  ? `"${searchQuery}" के लिए कोई गाइड नहीं मिली।`
+                  : `No guides matched "${searchQuery}".`}
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Government Exam & Portal Photo/Signature Resizer Guide */}
@@ -372,39 +420,46 @@ export const HomePage: React.FC<HomePageProps> = ({
             <table className="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-purple-800/80 text-purple-300 font-bold uppercase tracking-wider text-[11px]">
-                  <th className="py-3 px-3">Exam / Portal</th>
-                  <th className="py-3 px-3">Photo Specs (KB & Size)</th>
-                  <th className="py-3 px-3">Signature Specs</th>
-                  <th className="py-3 px-3">Requirements</th>
-                  <th className="py-3 px-3 text-right">Quick Tool</th>
+                  <th className="py-3 px-3">{language === 'hi' ? 'परीक्षा / पोर्टल' : 'Exam / Portal'}</th>
+                  <th className="py-3 px-3">{language === 'hi' ? 'फोटो साइज (चौड़ाई × ऊंचाई)' : 'Photo Specs (W × H & KB)'}</th>
+                  <th className="py-3 px-3">{language === 'hi' ? 'हस्ताक्षर (चौड़ाई × ऊंचाई)' : 'Signature Specs (W × H)'}</th>
+                  <th className="py-3 px-3">{language === 'hi' ? 'आवश्यक निर्देश' : 'Requirements'}</th>
+                  <th className="py-3 px-3 text-right">{language === 'hi' ? 'त्वरित टूल' : 'Quick Tool'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-purple-800/40">
-                {examSpecs.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-purple-800/20 transition-colors">
-                    <td className="py-3.5 px-3 font-bold text-white whitespace-nowrap">
-                      {language === 'hi' ? item.examHi : item.exam}
-                    </td>
-                    <td className="py-3.5 px-3 text-purple-200 font-semibold">
-                      {item.photoSize}
-                    </td>
-                    <td className="py-3.5 px-3 text-purple-200 font-semibold">
-                      {item.sigSize}
-                    </td>
-                    <td className="py-3.5 px-3 text-purple-300/80 text-xs">
-                      {language === 'hi' ? item.notesHi : item.notes}
-                    </td>
-                    <td className="py-3.5 px-3 text-right whitespace-nowrap">
-                      <button
-                        onClick={() => onSelectTool(item.tool)}
-                        className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-colors cursor-pointer shadow-sm inline-flex items-center gap-1"
-                      >
-                        <span>{language === 'hi' ? 'फोटो बनाएं' : 'Resize Now'}</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {examSpecs.map((item) => {
+                  const presetHref = `/resize/?preset=${item.id}${language === 'hi' ? '&lang=hi' : ''}`;
+                  return (
+                    <tr key={item.id} className="hover:bg-purple-800/20 transition-colors">
+                      <td className="py-3.5 px-3 font-bold text-white whitespace-nowrap">
+                        {language === 'hi' ? item.examHi : item.exam}
+                      </td>
+                      <td className="py-3.5 px-3 text-purple-200 font-semibold">
+                        {language === 'hi' ? item.photoSizeHi : item.photoSizeEn}
+                      </td>
+                      <td className="py-3.5 px-3 text-purple-200 font-semibold">
+                        {language === 'hi' ? item.sigSizeHi : item.sigSizeEn}
+                      </td>
+                      <td className="py-3.5 px-3 text-purple-300/80 text-xs">
+                        {language === 'hi' ? item.notesHi : item.notesEn}
+                      </td>
+                      <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                        <a
+                          href={presetHref}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onSelectTool('resize', { preset: item.id });
+                          }}
+                          className="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-colors cursor-pointer shadow-sm inline-flex items-center gap-1 no-underline"
+                        >
+                          <span>{language === 'hi' ? 'फोटो बनाएं' : 'Resize Now'}</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </a>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -513,7 +568,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </span>
                     <span className="text-slate-500 flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
-                      {tut.readTime}
+                      {formatReadTime(tut.readTime, language)}
                     </span>
                   </div>
 
@@ -534,6 +589,85 @@ export const HomePage: React.FC<HomePageProps> = ({
             );
           })}
         </div>
+
+        {/* Empty tool state + Matching Tutorials/Guides when searching */}
+        {normalizedQuery && filteredTools.length === 0 && (
+          <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            {language === 'hi'
+              ? `"${searchQuery}" के लिए कोई टूल नहीं मिला।`
+              : `No tools matched "${searchQuery}".`}
+          </div>
+        )}
+
+        {normalizedQuery && (
+          <div className="mt-10">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-slate-900">
+                {language === 'hi'
+                  ? `मिलती-जुलती गाइड्स और ट्यूटोरियल्स (${filteredTutorials.length})`
+                  : `Matching Guides & Tutorials (${filteredTutorials.length})`}
+              </h3>
+              <button
+                type="button"
+                onClick={() => onNavigateView('tutorials')}
+                className="text-xs font-bold text-purple-600 hover:text-purple-700 inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>{t.tutorialsSection.viewAll}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            {filteredTutorials.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredTutorials.map((tut) => {
+                  const title = language === 'hi' ? tut.titleHi : tut.titleEn;
+                  const desc = language === 'hi' ? tut.descriptionHi : tut.descriptionEn;
+                  const cat = language === 'hi' ? tut.categoryHi : tut.category;
+                  const href = `/tutorials/?tut=${encodeURIComponent(tut.id)}${language === 'hi' ? '&lang=hi' : ''}`;
+                  return (
+                    <a
+                      key={tut.id}
+                      href={href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onSelectTutorial(tut);
+                      }}
+                      className="group bg-white rounded-2xl border border-slate-200 hover:border-purple-400 p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between text-inherit no-underline"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between text-xs mb-2">
+                          <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 font-semibold border border-purple-100">
+                            {cat}
+                          </span>
+                          <span className="text-slate-500 flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            {formatReadTime(tut.readTime, language)}
+                          </span>
+                        </div>
+                        <h4 className="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors line-clamp-2 mb-1.5">
+                          {title}
+                        </h4>
+                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          {desc}
+                        </p>
+                      </div>
+                      <div className="pt-3 mt-3 border-t border-slate-100 flex items-center gap-1 text-xs font-bold text-purple-600">
+                        <span>{t.tutorialsSection.readMore}</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="bg-slate-50 rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+                {language === 'hi'
+                  ? `"${searchQuery}" के लिए कोई गाइड नहीं मिली।`
+                  : `No guides matched "${searchQuery}".`}
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* FAQ Section */}

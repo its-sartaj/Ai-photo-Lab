@@ -4,30 +4,61 @@ import { DropZone } from '../DropZone';
 import {
   formatBytes,
   loadImageFromFile,
-  resizeImage,
+  resizeImageToTargetKb,
   triggerDownload,
   EngineResult,
 } from '../../utils/imageEngine';
-import { Download, RefreshCw, Lock, Unlock, Zap, Maximize2, Sliders } from 'lucide-react';
+import { EXAM_PRESETS, ExamPreset, getExamPresetById } from '../../data/examPresets';
+import { Download, RefreshCw, Lock, Unlock, Zap, Maximize2, Sliders, ShieldCheck, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { ResizerSeoContent } from './seo/ResizerSeoContent';
 
-export const ResizerTool: React.FC = () => {
+interface ResizerToolProps {
+  initialPreset?: string | null;
+}
+
+export const ResizerTool: React.FC<ResizerToolProps> = ({ initialPreset }) => {
   const { t, language } = useLanguage();
   const [file, setFile] = useState<File | null>(null);
   const [originalImage, setOriginalImage] = useState<HTMLImageElement | null>(null);
   const [originalWidth, setOriginalWidth] = useState<number>(0);
   const [originalHeight, setOriginalHeight] = useState<number>(0);
 
-  const [width, setWidth] = useState<number>(0);
-  const [height, setHeight] = useState<number>(0);
+  const resolvedInitialPreset = (): ExamPreset | null => {
+    const fromProp = getExamPresetById(initialPreset);
+    if (fromProp) return fromProp;
+    if (typeof window !== 'undefined') {
+      const urlPreset = new URLSearchParams(window.location.search).get('preset');
+      return getExamPresetById(urlPreset) || null;
+    }
+    return null;
+  };
+
+  const [activePreset, setActivePreset] = useState<ExamPreset | null>(() => resolvedInitialPreset());
+  const [width, setWidth] = useState<number>(() => resolvedInitialPreset()?.width || 0);
+  const [height, setHeight] = useState<number>(() => resolvedInitialPreset()?.height || 0);
+  const [targetKb, setTargetKb] = useState<number | null>(() => resolvedInitialPreset()?.targetKb || null);
   const [unit, setUnit] = useState<'px' | 'cm' | 'mm' | 'in'>('px');
-  const [lockAspect, setLockAspect] = useState<boolean>(true);
+  const [lockAspect, setLockAspect] = useState<boolean>(() => !resolvedInitialPreset());
   const [format, setFormat] = useState<'image/jpeg' | 'image/png' | 'image/webp'>('image/jpeg');
   const [quality, setQuality] = useState<number>(90);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [result, setResult] = useState<EngineResult | null>(null);
   const resultUrlRef = useRef<string | null>(null);
+
+  // Sync preset when URL query param or prop changes
+  useEffect(() => {
+    const presetObj = resolvedInitialPreset();
+    if (presetObj) {
+      setActivePreset(presetObj);
+      setWidth(presetObj.width);
+      setHeight(presetObj.height);
+      setTargetKb(presetObj.targetKb);
+      setFormat(presetObj.format);
+      setUnit('px');
+      setLockAspect(false);
+    }
+  }, [initialPreset]);
 
   useEffect(() => {
     resultUrlRef.current = result?.objectUrl || null;
@@ -55,6 +86,31 @@ export const ResizerTool: React.FC = () => {
     return Math.round(val);
   };
 
+  const applyExamPreset = (preset: ExamPreset) => {
+    setActivePreset(preset);
+    setWidth(preset.width);
+    setHeight(preset.height);
+    setTargetKb(preset.targetKb);
+    setFormat(preset.format);
+    setUnit('px');
+    setLockAspect(false);
+  };
+
+  const clearExamPreset = () => {
+    setActivePreset(null);
+    setTargetKb(null);
+    if (originalWidth > 0 && originalHeight > 0) {
+      setWidth(originalWidth);
+      setHeight(originalHeight);
+      setLockAspect(true);
+    }
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('preset');
+      window.history.replaceState({}, '', url.toString());
+    }
+  };
+
   const handleImageSelected = async (selectedFile: File) => {
     try {
       setIsProcessing(true);
@@ -63,8 +119,17 @@ export const ResizerTool: React.FC = () => {
       setOriginalImage(img);
       setOriginalWidth(img.naturalWidth);
       setOriginalHeight(img.naturalHeight);
-      setWidth(img.naturalWidth);
-      setHeight(img.naturalHeight);
+      // Preserve active exam preset dimensions & KB target if one was pre-selected
+      if (activePreset) {
+        setWidth(activePreset.width);
+        setHeight(activePreset.height);
+        setTargetKb(activePreset.targetKb);
+        setFormat(activePreset.format);
+        setLockAspect(false);
+      } else {
+        setWidth(img.naturalWidth);
+        setHeight(img.naturalHeight);
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -113,10 +178,11 @@ export const ResizerTool: React.FC = () => {
     const executeResize = async () => {
       setIsProcessing(true);
       try {
-        const res = await resizeImage(
+        const res = await resizeImageToTargetKb(
           originalImage,
           width,
           height,
+          targetKb,
           format,
           quality / 100
         );
@@ -140,7 +206,7 @@ export const ResizerTool: React.FC = () => {
       isMounted = false;
       clearTimeout(debounce);
     };
-  }, [originalImage, width, height, format, quality]);
+  }, [originalImage, width, height, targetKb, format, quality]);
 
   const handleDownload = () => {
     if (!result || !file) return;
@@ -174,7 +240,61 @@ export const ResizerTool: React.FC = () => {
       </div>
 
       {!file ? (
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto space-y-5">
+          {activePreset && (
+            <div className="rounded-2xl bg-purple-50 border border-purple-200 p-4 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-purple-700">
+                    {language === 'hi' ? 'प्रीसेट सक्रिय है' : 'Exam Preset Active'}
+                  </div>
+                  <div className="text-sm font-bold text-slate-900 mt-0.5">
+                    {language === 'hi' ? activePreset.examHi : activePreset.exam}
+                  </div>
+                  <div className="text-xs text-slate-600 mt-1">
+                    {language === 'hi'
+                      ? `ऑटो-सेट: ${activePreset.width} × ${activePreset.height} px • अधिकतम ${activePreset.targetKb} KB • JPG`
+                      : `Pre-filled: ${activePreset.width} × ${activePreset.height} px • Max ${activePreset.targetKb} KB • JPG`}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={clearExamPreset}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer shrink-0"
+                aria-label={language === 'hi' ? 'प्रीसेट हटाएं' : 'Clear preset'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Quick Exam Presets Bar */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-4">
+            <div className="text-xs font-bold text-slate-700 mb-2.5">
+              {language === 'hi' ? 'सरकारी परीक्षा प्रीसेट चुनें (वैकल्पिक):' : 'Quick Exam Presets (Optional):'}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {EXAM_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyExamPreset(preset)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                    activePreset?.id === preset.id
+                      ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-400 hover:bg-purple-50/60'
+                  }`}
+                >
+                  {preset.id.toUpperCase()} ({preset.width}×{preset.height})
+                </button>
+              ))}
+            </div>
+          </div>
+
           <DropZone onImageSelected={handleImageSelected} />
         </div>
       ) : (
@@ -193,12 +313,31 @@ export const ResizerTool: React.FC = () => {
                   setOriginalImage(null);
                   setResult(null);
                 }}
-                className="text-xs text-slate-500 hover:text-purple-600 flex items-center gap-1 transition-colors"
+                className="text-xs text-slate-500 hover:text-purple-600 flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>{t.actions.reset}</span>
               </button>
             </div>
+
+            {activePreset && (
+              <div className="rounded-xl bg-purple-50 border border-purple-200 p-3 flex items-start justify-between gap-2 text-xs">
+                <div className="text-purple-900">
+                  <div className="font-bold flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
+                    <span>{language === 'hi' ? activePreset.shortLabelHi : activePreset.shortLabelEn}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={clearExamPreset}
+                  className="text-purple-500 hover:text-purple-800 cursor-pointer shrink-0"
+                  aria-label={language === 'hi' ? 'प्रीसेट हटाएं' : 'Clear preset'}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
 
             {/* Scale Presets */}
             <div>
@@ -246,7 +385,7 @@ export const ResizerTool: React.FC = () => {
               <div className="grid grid-cols-2 gap-3 items-end">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    {t.toolLabels.width} ({unit})
+                    {language === 'hi' ? `चौड़ाई (${unit.toUpperCase()})` : `Width (${unit.toUpperCase()})`}
                   </label>
                   <input
                     type="number"
@@ -260,7 +399,7 @@ export const ResizerTool: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    {t.toolLabels.height} ({unit})
+                    {language === 'hi' ? `ऊंचाई (${unit.toUpperCase()})` : `Height (${unit.toUpperCase()})`}
                   </label>
                   <input
                     type="number"
@@ -304,6 +443,53 @@ export const ResizerTool: React.FC = () => {
                 )}
               </button>
             </div>
+
+            {/* Target Max KB Limit */}
+            {format !== 'image/png' && (
+              <div>
+                <div className="flex justify-between items-center text-xs mb-1">
+                  <label className="font-semibold text-slate-700">
+                    {t.toolLabels.targetKB}
+                  </label>
+                  {targetKb ? (
+                    <button
+                      type="button"
+                      onClick={() => setTargetKb(null)}
+                      className="text-[11px] font-semibold text-purple-600 hover:text-purple-800 cursor-pointer"
+                    >
+                      {language === 'hi' ? 'सीमा हटाएं' : 'Clear limit'}
+                    </button>
+                  ) : (
+                    <span className="text-[11px] text-slate-400">
+                      {language === 'hi' ? 'वैकल्पिक' : 'Optional'}
+                    </span>
+                  )}
+                </div>
+                <input
+                  type="number"
+                  min={5}
+                  max={2048}
+                  placeholder={language === 'hi' ? 'उदा. 45 या 50 KB' : 'e.g. 45 or 50 KB'}
+                  value={targetKb ?? ''}
+                  onChange={(e) => {
+                    const val = e.target.value.trim();
+                    setTargetKb(val ? Math.max(5, Math.min(2048, Number(val))) : null);
+                  }}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-purple-600"
+                />
+                {targetKb && result && (
+                  <p className={`text-[11px] mt-1 font-semibold ${result.sizeBytes <= targetKb * 1024 ? 'text-emerald-700' : 'text-amber-700'}`}>
+                    {result.sizeBytes <= targetKb * 1024
+                      ? (language === 'hi'
+                          ? `✓ लक्ष्य के भीतर: ${formatBytes(result.sizeBytes)} (≤ ${targetKb} KB)`
+                          : `✓ Within limit: ${formatBytes(result.sizeBytes)} (≤ ${targetKb} KB)`)
+                      : (language === 'hi'
+                          ? `न्यूनतम आकार: ${formatBytes(result.sizeBytes)}`
+                          : `Minimum achievable size: ${formatBytes(result.sizeBytes)}`)}
+                  </p>
+                )}
+              </div>
+            )}
 
             {/* Format & Quality */}
             <div className="space-y-3">

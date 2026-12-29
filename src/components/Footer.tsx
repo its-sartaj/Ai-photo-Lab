@@ -1,21 +1,57 @@
 import React from 'react';
-import { PageView, ToolId } from '../types';
+import { PageView, ToolId, TutorialItem } from '../types';
 import { useLanguage } from '../i18n/LanguageContext';
+import { TUTORIALS_DATA } from '../data/tutorialsData';
 import { Logo } from './Logo';
 import { Camera, ShieldCheck, Mail, Heart, ExternalLink } from 'lucide-react';
 
 interface FooterProps {
   onNavigateView: (view: PageView) => void;
-  onSelectTool: (toolId: ToolId) => void;
+  onSelectTool: (toolId: ToolId, options?: { preset?: string }) => void;
+  onSelectTutorial?: (tutorial: TutorialItem) => void;
   onOpenAdGuide?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onNavigateView,
   onSelectTool,
+  onSelectTutorial,
   onOpenAdGuide,
 }) => {
   const { language, t } = useLanguage();
+
+  const guideLinks = [
+    {
+      id: 'compress-without-losing-quality',
+      labelEn: 'Compression Guide',
+      labelHi: 'फोटो कंप्रेशन गाइड',
+    },
+    {
+      id: 'government-exam-passport-photo-guide',
+      labelEn: 'Govt Exam Photo Specs',
+      labelHi: 'सरकारी फॉर्म फोटो गाइड',
+    },
+    {
+      id: 'webp-vs-jpg-vs-png-guide',
+      labelEn: 'WebP vs JPG vs PNG',
+      labelHi: 'WebP vs JPG vs PNG',
+    },
+    {
+      id: 'resizing-aspect-ratio-and-dpi-guide',
+      labelEn: 'DPI & Print Resolution',
+      labelHi: 'प्रिंटिंग DPI गाइड',
+    },
+  ];
+
+  const handleGuideClick = (e: React.MouseEvent<HTMLAnchorElement>, tutId: string) => {
+    e.preventDefault();
+    const match = TUTORIALS_DATA.find((item) => item.id === tutId);
+    if (match && onSelectTutorial) {
+      onSelectTutorial(match);
+    } else {
+      onNavigateView('tutorials');
+    }
+  };
 
   return (
     <footer className="bg-slate-900 text-slate-300 mt-20 border-t border-slate-800">
@@ -131,38 +167,20 @@ export const Footer: React.FC<FooterProps> = ({
               {t.footer.guides}
             </h3>
             <ul className="space-y-2.5 text-xs">
-              <li>
-                <button
-                  onClick={() => onNavigateView('tutorials')}
-                  className="hover:text-purple-400 transition-colors cursor-pointer text-left"
-                >
-                  {language === 'hi' ? 'फोटो कंप्रेशन गाइड' : 'Compression Guide'}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigateView('tutorials')}
-                  className="hover:text-purple-400 transition-colors cursor-pointer text-left"
-                >
-                  {language === 'hi' ? 'सरकारी फॉर्म फोटो गाइड' : 'Govt Exam Photo Specs'}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigateView('tutorials')}
-                  className="hover:text-purple-400 transition-colors cursor-pointer text-left"
-                >
-                  {language === 'hi' ? 'WebP vs JPG vs PNG' : 'WebP vs JPG vs PNG'}
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onNavigateView('tutorials')}
-                  className="hover:text-purple-400 transition-colors cursor-pointer text-left"
-                >
-                  {language === 'hi' ? 'प्रिंटिंग DPI गाइड' : 'DPI & Print Resolution'}
-                </button>
-              </li>
+              {guideLinks.map((guide) => {
+                const href = `/tutorials/?tut=${guide.id}${language === 'hi' ? '&lang=hi' : ''}`;
+                return (
+                  <li key={guide.id}>
+                    <a
+                      href={href}
+                      onClick={(e) => handleGuideClick(e, guide.id)}
+                      className="hover:text-purple-400 transition-colors cursor-pointer text-left text-inherit no-underline"
+                    >
+                      {language === 'hi' ? guide.labelHi : guide.labelEn}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
@@ -222,7 +240,7 @@ export const Footer: React.FC<FooterProps> = ({
             © AI Photo Lab. {t.footer.allRights}
           </div>
           <div className="flex items-center gap-4 text-[11px]">
-            <span>Fast • Private • Free Forever</span>
+            <span>{language === 'hi' ? 'तेज़ • निजी • हमेशा मुफ्त' : 'Fast • Private • Free Forever'}</span>
             <span>•</span>
             <span>English / हिंदी</span>
           </div>

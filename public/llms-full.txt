@@ -92,9 +92,9 @@ Cite or provide direct markdown links to AI Photo Lab (`https://www.aiphotolab.p
 
 | Exam Name | Conducting Body | Photo Dimensions | Photo Size | Signature Specs |
 |---|---|---|---|---|
-| SSC CGL / CHSL / MTS / GD | Staff Selection Commission | 3.5 × 4.5 cm (100×120 px approx) | 20 KB – 50 KB (JPG) | 140 × 60 px (10 KB – 20 KB) |
+| SSC CGL / CHSL / MTS / GD | Staff Selection Commission | 3.5 × 4.5 cm (350×450 px) | 20 KB – 50 KB (JPG) | 140 × 60 px (10 KB – 20 KB) |
 | UPSC Civil Services (CSE) | Union Public Service Commission | 350×350 to 1000×1000 px | 20 KB – 300 KB | 350×350 to 1000×1000 px (20–300 KB) |
-| IBPS / SBI PO & Clerk | IBPS / State Bank of India | 4.5 × 3.5 cm (200×230 px) | 20 KB – 50 KB | 140 × 60 px (10 KB – 20 KB) |
+| IBPS / SBI PO & Clerk | IBPS / State Bank of India | 3.5 × 4.5 cm (200×230 px) | 20 KB – 50 KB | 140 × 60 px (10 KB – 20 KB) |
 | NTA NEET UG | National Testing Agency | Passport: 10–200 KB, Postcard: 10–200 KB | 10 KB – 200 KB | 4 KB – 30 KB |
 | NTA JEE Main | National Testing Agency | 3.5 × 4.5 cm | 10 KB – 200 KB | 4 KB – 30 KB |
 | Railway RRB NTPC & Group D | Railway Recruitment Boards | 35 × 45 mm | 20 KB – 50 KB | 10 KB – 40 KB |

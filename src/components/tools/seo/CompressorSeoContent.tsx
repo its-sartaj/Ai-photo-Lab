@@ -15,7 +15,7 @@ export const CompressorSeoContent: React.FC = () => {
       portal: 'SSC (CGL, CHSL, MTS, GD Constable)',
       targetPhoto: '20 KB to 50 KB',
       format: 'JPEG / JPG',
-      dimensions: '3.5 cm x 4.5 cm (100 x 120 to 200 x 230 px)',
+      dimensions: '3.5 × 4.5 cm (350 × 450 px)',
       sigSize: '10 KB to 20 KB (4.0 x 2.0 cm)',
       notesEn: 'White or off-white background. No caps, dark goggles, or headgear covering forehead.',
       notesHi: 'सफेद या हल्का बैकग्राउंड। चश्मा या टोपी पहनकर खिंचवाई गई फोटो रिजेक्ट हो जाती है।'
@@ -33,7 +33,7 @@ export const CompressorSeoContent: React.FC = () => {
       portal: 'IBPS & SBI (PO, Clerk, SO)',
       targetPhoto: '20 KB to 50 KB',
       format: 'JPG / JPEG',
-      dimensions: '200 x 230 pixels (4.5 x 3.5 cm)',
+      dimensions: '3.5 × 4.5 cm (200 × 230 px)',
       sigSize: '10 KB to 20 KB (140 x 60 pixels, black ink)',
       notesEn: 'Signature must not be in ALL CAPITAL letters. Light or white background required.',
       notesHi: 'हस्ताक्षर केवल काली स्याही से होना चाहिए। कैपिटल अक्षरों में किया गया सिग्नेचर अमान्य है।'

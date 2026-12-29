@@ -68,7 +68,7 @@ const pages = [
       },
       {
         q: 'What are the photo dimensions and file size limits for SSC forms?',
-        a: 'SSC (CGL, CHSL, MTS, GD) requires a photo size between 20 KB and 50 KB with dimensions of 3.5 cm × 4.5 cm (about 100 × 120 pixels). Signatures must be between 10 KB and 20 KB.'
+        a: 'SSC (CGL, CHSL, MTS, GD) requires a photo size between 20 KB and 50 KB with dimensions of 3.5 × 4.5 cm (350 × 450 px). Signatures must be between 10 KB and 20 KB (4.0 × 2.0 cm).'
       }
     ],
     examTable: true
@@ -287,7 +287,7 @@ function generateExamTableHtml() {
           <tbody style="color:#475569;">
             <tr style="border-bottom:1px solid #e2e8f0;">
               <td style="padding:10px 8px; font-weight:600; color:#0f172a;">SSC (CGL, CHSL, GD, MTS)</td>
-              <td style="padding:10px 8px;">3.5 × 4.5 cm (100×120 px)</td>
+              <td style="padding:10px 8px;">3.5 × 4.5 cm (350×450 px)</td>
               <td style="padding:10px 8px; color:#16a34a; font-weight:600;">20 KB to 50 KB</td>
               <td style="padding:10px 8px;">4.0 × 2.0 cm (140×60 px)</td>
               <td style="padding:10px 8px; color:#16a34a; font-weight:600;">10 KB to 20 KB</td>
@@ -301,7 +301,7 @@ function generateExamTableHtml() {
             </tr>
             <tr style="border-bottom:1px solid #e2e8f0;">
               <td style="padding:10px 8px; font-weight:600; color:#0f172a;">IBPS / SBI Bank PO & Clerk</td>
-              <td style="padding:10px 8px;">4.5 × 3.5 cm (200×230 px)</td>
+              <td style="padding:10px 8px;">3.5 × 4.5 cm (200×230 px)</td>
               <td style="padding:10px 8px; color:#16a34a; font-weight:600;">20 KB to 50 KB</td>
               <td style="padding:10px 8px;">140 × 60 px</td>
               <td style="padding:10px 8px; color:#16a34a; font-weight:600;">10 KB to 20 KB</td>

@@ -5,15 +5,31 @@ import {
   formatBytes,
   loadImageFromFile,
   compressImage,
+  resizeImageToTargetKb,
   triggerDownload,
   EngineResult,
 } from '../../utils/imageEngine';
-import { Download, RefreshCw, Zap, Sliders, CheckCircle2, ArrowRight, Eye } from 'lucide-react';
+import { getExamPresetById, ExamPreset } from '../../data/examPresets';
+import { Download, RefreshCw, Zap, Sliders, CheckCircle2, ArrowRight, Eye, ShieldCheck, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { CompressorSeoContent } from './seo/CompressorSeoContent';
 
-export const CompressorTool: React.FC = () => {
+interface CompressorToolProps {
+  initialPreset?: string | null;
+}
+
+export const CompressorTool: React.FC<CompressorToolProps> = ({ initialPreset }) => {
   const { t, language } = useLanguage();
+  const resolvePreset = (): ExamPreset | null => {
+    const fromProp = getExamPresetById(initialPreset);
+    if (fromProp) return fromProp;
+    if (typeof window !== 'undefined') {
+      return getExamPresetById(new URLSearchParams(window.location.search).get('preset')) || null;
+    }
+    return null;
+  };
+  const [activePreset, setActivePreset] = useState<ExamPreset | null>(() => resolvePreset());
+  const [targetKb, setTargetKb] = useState<number | null>(() => resolvePreset()?.targetKb || null);
   const [file, setFile] = useState<File | null>(null);
   const [originalImage, setOriginalImage] = useState<HTMLImageElement | null>(null);
   const [originalSize, setOriginalSize] = useState<number>(0);
@@ -24,6 +40,16 @@ export const CompressorTool: React.FC = () => {
   const [compressedResult, setCompressedResult] = useState<EngineResult | null>(null);
   const [compareMode, setCompareMode] = useState<'preview' | 'split'>('preview');
   const resultUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const p = resolvePreset();
+    if (p) {
+      setActivePreset(p);
+      setTargetKb(p.targetKb);
+      setFormat('image/jpeg');
+      setMaxDimension(Math.max(p.width, p.height));
+    }
+  }, [initialPreset]);
 
   useEffect(() => {
     resultUrlRef.current = compressedResult?.objectUrl || null;
@@ -42,7 +68,13 @@ export const CompressorTool: React.FC = () => {
       setOriginalSize(selectedFile.size);
       const img = await loadImageFromFile(selectedFile);
       setOriginalImage(img);
-      setMaxDimension(Math.max(img.naturalWidth, img.naturalHeight));
+      if (activePreset) {
+        setMaxDimension(Math.max(activePreset.width, activePreset.height));
+        setTargetKb(activePreset.targetKb);
+        setFormat('image/jpeg');
+      } else {
+        setMaxDimension(Math.max(img.naturalWidth, img.naturalHeight));
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -60,13 +92,22 @@ export const CompressorTool: React.FC = () => {
       try {
         const maxWidth = maxDimension > 0 ? maxDimension : undefined;
         const maxHeight = maxDimension > 0 ? maxDimension : undefined;
-        const res = await compressImage(
-          originalImage,
-          quality / 100,
-          format,
-          maxWidth,
-          maxHeight
-        );
+        const res = activePreset
+          ? await resizeImageToTargetKb(
+              originalImage,
+              activePreset.width,
+              activePreset.height,
+              targetKb,
+              format,
+              quality / 100
+            )
+          : await compressImage(
+              originalImage,
+              quality / 100,
+              format,
+              maxWidth,
+              maxHeight
+            );
         if (isMounted) {
           setCompressedResult((prev) => {
             if (prev?.objectUrl) URL.revokeObjectURL(prev.objectUrl);
@@ -87,7 +128,7 @@ export const CompressorTool: React.FC = () => {
       isMounted = false;
       clearTimeout(debounceTimer);
     };
-  }, [originalImage, quality, format, maxDimension]);
+  }, [originalImage, quality, format, maxDimension, activePreset, targetKb]);
 
   const handleDownload = () => {
     if (!compressedResult || !file) return;
@@ -146,7 +187,30 @@ export const CompressorTool: React.FC = () => {
       </div>
 
       {!file ? (
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto space-y-4">
+          {activePreset && (
+            <div className="rounded-2xl bg-purple-50 border border-purple-200 p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm text-purple-900 font-semibold">
+                <ShieldCheck className="w-5 h-5 text-purple-600 shrink-0" />
+                <span>
+                  {language === 'hi'
+                    ? `प्रीसेट सक्रिय: ${activePreset.shortLabelHi}`
+                    : `Preset active: ${activePreset.shortLabelEn}`}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActivePreset(null);
+                  setTargetKb(null);
+                }}
+                className="text-purple-500 hover:text-purple-800 cursor-pointer"
+                aria-label={language === 'hi' ? 'प्रीसेट हटाएं' : 'Clear preset'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
           <DropZone onImageSelected={handleImageSelected} />
         </div>
       ) : (

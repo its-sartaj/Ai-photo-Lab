@@ -200,6 +200,80 @@ export async function resizeImage(
 }
 
 /**
+ * Resize image to exact dimensions and iteratively adjust JPEG/WebP quality
+ * so the output stays at or below targetMaxKb when specified.
+ */
+export async function resizeImageToTargetKb(
+  img: HTMLImageElement,
+  targetWidth: number,
+  targetHeight: number,
+  targetMaxKb: number | null,
+  format: 'image/jpeg' | 'image/png' | 'image/webp' = 'image/jpeg',
+  initialQuality: number = 0.9
+): Promise<EngineResult> {
+  const safeWidth = Math.max(1, Math.round(targetWidth));
+  const safeHeight = Math.max(1, Math.round(targetHeight));
+
+  if (!targetMaxKb || targetMaxKb <= 0 || format === 'image/png') {
+    return resizeImage(img, safeWidth, safeHeight, format, initialQuality);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = safeWidth;
+  canvas.height = safeHeight;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not initialize 2D rendering canvas context.');
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  if (format === 'image/jpeg') {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, safeWidth, safeHeight);
+  }
+
+  ctx.drawImage(img, 0, 0, safeWidth, safeHeight);
+
+  const maxBytes = targetMaxKb * 1024;
+  let quality = Math.max(0.05, Math.min(0.95, initialQuality));
+  let bestBlob = await canvasToBlob(canvas, format, quality);
+
+  if (bestBlob.size > maxBytes) {
+    let low = 0.08;
+    let high = quality;
+    let fitBlob: Blob | null = null;
+
+    for (let i = 0; i < 8; i++) {
+      const mid = (low + high) / 2;
+      const candidate = await canvasToBlob(canvas, format, mid);
+      if (candidate.size <= maxBytes) {
+        fitBlob = candidate;
+        low = mid;
+      } else {
+        bestBlob = candidate;
+        high = mid;
+      }
+    }
+
+    if (fitBlob) {
+      bestBlob = fitBlob;
+    } else {
+      bestBlob = await canvasToBlob(canvas, format, 0.08);
+    }
+  }
+
+  const objectUrl = URL.createObjectURL(bestBlob);
+
+  return {
+    blob: bestBlob,
+    objectUrl,
+    width: safeWidth,
+    height: safeHeight,
+    sizeBytes: bestBlob.size,
+  };
+}
+
+/**
  * Crop image with rotation & bounding box
  */
 export async function cropImage(

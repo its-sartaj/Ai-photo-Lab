@@ -1,6 +1,7 @@
 import React from 'react';
 import { TutorialItem, ToolId } from '../../types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { formatReadTime } from '../../i18n/translations';
 import { ArrowLeft, Clock, Calendar, Tag, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 interface TutorialDetailProps {
@@ -203,7 +204,7 @@ export const TutorialDetail: React.FC<TutorialDetailProps> = ({
           </span>
           <span className="text-slate-400 flex items-center gap-1">
             <Clock className="w-3.5 h-3.5" />
-            {tutorial.readTime}
+            {formatReadTime(tutorial.readTime, language)}
           </span>
           <span className="text-slate-400 flex items-center gap-1">
             <Calendar className="w-3.5 h-3.5" />
@@ -211,7 +212,7 @@ export const TutorialDetail: React.FC<TutorialDetailProps> = ({
           </span>
           <span className="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
             <ShieldCheck className="w-3 h-3" />
-            100% Free & Verified
+            {language === 'hi' ? '100% मुफ्त और सत्यापित' : '100% Free & Verified'}
           </span>
         </div>
 
